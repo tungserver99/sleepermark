@@ -34,6 +34,17 @@ def mark_done(name: str, identity: dict, paths: list[Path]) -> None:
     P.atomic_json(P.WORK / "stages" / f"{name}.DONE.json", {"identity": identity, "artifacts": artifacts})
 
 
+def _adapter_header(stage: str) -> str:
+    if stage not in {"Stage1", "Stage2"}:
+        raise ValueError(f"unsupported SleeperMark stage: {stage}")
+    return (
+        "# SLEEPERMARK_SD21_ADAPTER_V1\n"
+        "import sys as _sleepermark_sys\n"
+        "from pathlib import Path as _sleepermark_path\n"
+        f"_sleepermark_sys.path.insert(0, str(_sleepermark_path(__file__).resolve().parents[2] / 'vendor' / 'SleeperMark' / '{stage}'))\n"
+    )
+
+
 def _log_run(name: str, command: list[str], cwd: Path, env: dict[str, str]) -> None:
     log_dir = P.WORK / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -90,7 +101,7 @@ def stage1_script() -> Path:
         if text.count(before) != 1:
             raise RuntimeError(f"Pinned Stage 1 source changed; cannot apply SD2.1 adapter block: {before[:80]!r}")
         text = text.replace(before, after)
-    text = "# SLEEPERMARK_SD21_ADAPTER_V1\n" + text
+    text = _adapter_header("Stage1") + text
     compile(text, str(target), "exec")
     target.write_text(text, encoding="utf-8")
     return target
@@ -226,6 +237,7 @@ def stage2_script() -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     text = source.read_text(encoding="utf-8")
     if "# SLEEPERMARK_SD21_ADAPTER_V1" in text:
+        target.write_text(text, encoding="utf-8")
         return target
     needle = "            noisy_model_input = sqrt_alpha_prod * model_input + sqrt_one_minus_alpha_prod * noise\n"
     inject = needle + (
@@ -266,7 +278,7 @@ def stage2_script() -> Path:
     if text.count(final_save) != 1:
         raise RuntimeError("Pinned Stage 2 source changed at its final save boundary")
     text = text.replace(final_save, patched_save)
-    text = "# SLEEPERMARK_SD21_ADAPTER_V1\n" + text
+    text = _adapter_header("Stage2") + text
     compile(text, str(target), "exec")
     target.write_text(text, encoding="utf-8")
     return target

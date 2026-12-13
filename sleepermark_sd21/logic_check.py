@@ -45,6 +45,9 @@ def main() -> None:
     stage2_patch = teacher.stage2_script().read_text(encoding="utf-8")
     assert "gradient_accumulation_steps" in stage1_patch and "accelerator.save_state" in stage1_patch
     assert "def to_epsilon(prediction)" in stage2_patch and "Unsupported SD2.1 prediction_type" in stage2_patch
+    assert "_sleepermark_path(__file__).resolve().parents[2]" in stage1_patch
+    assert "'Stage1'" in stage1_patch and "'Stage2'" in stage2_patch
+    assert "_sleepermark_sys.path.insert(0" in stage1_patch and "_sleepermark_sys.path.insert(0" in stage2_patch
     grid = P.job_grid()
     assert len(grid) == 16
     assert {(x["student"], x["mode"], x["rank"]) for x in grid} == {
