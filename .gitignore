@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local environments and credentials
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Downloaded data, model weights, generated images, training runs and logs
+sleepermark_sd21/work/
+sleepermark_sd21/cache/
+sleepermark_sd21/models/
+sleepermark_sd21/data/
+outputs/
+checkpoints/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.log
+*.partial
+*.partial.*
+wandb/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Temporary clone workspaces used to extract pinned vendor snapshots
+sleepermark_sd21/sources/

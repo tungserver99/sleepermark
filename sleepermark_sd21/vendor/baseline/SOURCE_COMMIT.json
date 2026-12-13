@@ -1,0 +1,7 @@
+{
+  "url": "https://github.com/ducthinhh1002/baseline",
+  "commit": "6773aa73fd36c93df4be921e112a960bbe75b289",
+  "included_paths": [
+    "benchmark/shared"
+  ]
+}

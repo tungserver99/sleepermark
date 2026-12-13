@@ -1,0 +1,604 @@
+{
+  "schema": 1,
+  "sources": {
+    "SleeperMark": {
+      "url": "https://github.com/taco-group/SleeperMark",
+      "commit": "a78789cbac92ff5a63a2ad13885cf3893a3d9c4f",
+      "included_paths": [
+        "Stage1",
+        "Stage2"
+      ],
+      "file_count": 18,
+      "files": [
+        {
+          "path": "Stage1/.DS_Store",
+          "sha256": "36bd4b5835411983e12bf001b454c26ec7f695216632083444a5b6776f7dbfcc",
+          "bytes": 6148
+        },
+        {
+          "path": "Stage1/dataset.py",
+          "sha256": "24bf7880f7ad2dd08ce679d07ee38455eb52773b28bb911c14bb60914e252bec",
+          "bytes": 1229
+        },
+        {
+          "path": "Stage1/eval.py",
+          "sha256": "1945e1543a65d7d3e3fd5671f52f4e4528ccea2dbeabdc38cffac1b926a12993",
+          "bytes": 6409
+        },
+        {
+          "path": "Stage1/model.py",
+          "sha256": "c0d9ba5bf18daeb76a8d0f33eada20ff446bf5e474c73b4b8e6a747c6583697c",
+          "bytes": 7731
+        },
+        {
+          "path": "Stage1/train.py",
+          "sha256": "cddfffe37f00e819e38f27155c0cd39379166823b4e5793653c000a84f317c77",
+          "bytes": 14029
+        },
+        {
+          "path": "Stage1/train.sh",
+          "sha256": "bc2429fd7c5b9ed7fdf21a2c1d3004e44fd79605dd45793548421f2d2e1f39b8",
+          "bytes": 453
+        },
+        {
+          "path": "Stage1/utils.py",
+          "sha256": "0dc5b19c280cc075ec2daa02a8d3c907966c1500e42ba471544b10b429148ddf",
+          "bytes": 6728
+        },
+        {
+          "path": "Stage2/.DS_Store",
+          "sha256": "41b368abdad17ab60469c73cedd24b5a87621cd8f5fedfe9bd1068f0b90cad20",
+          "bytes": 6148
+        },
+        {
+          "path": "Stage2/dataset/load_train_data.py",
+          "sha256": "d62f7f63ec4ede160084ef1a730ea52e9f8fef93a9748886a60b71f6a9927ff7",
+          "bytes": 1783
+        },
+        {
+          "path": "Stage2/dataset/metadata.jsonl",
+          "sha256": "0d65d6638d4a047e2183daabd3063fbbf9758b4b558f342a2f63276e144cad1f",
+          "bytes": 2969849
+        },
+        {
+          "path": "Stage2/dm_finetune.py",
+          "sha256": "9340c163d9233058e5dddf3b24304215ebe93732a9dc5c76038b54efdff8e28b",
+          "bytes": 31065
+        },
+        {
+          "path": "Stage2/eval.py",
+          "sha256": "323e84e9ee1491163e746557bbf683219fde99f771e654115defca31477af9a4",
+          "bytes": 6323
+        },
+        {
+          "path": "Stage2/prepare_data.py",
+          "sha256": "ac8e7eab901dfcf34707b928b3c2af97f517bc879ae624d5857ec350d17b303b",
+          "bytes": 584
+        },
+        {
+          "path": "Stage2/sampled_captions2014.jsonl",
+          "sha256": "46def5b4d54d59c14bc6f38a4a554a24304e420830bd3cd3e559a0cd40384427",
+          "bytes": 2677942
+        },
+        {
+          "path": "Stage2/train.sh",
+          "sha256": "b24e91a4cacbf8c8af2dda1b0904d3747bc171087327b377a27ea8e692f8ffb1",
+          "bytes": 717
+        },
+        {
+          "path": "Stage2/unet_attention_Upblock_keys.json",
+          "sha256": "88d9c4de001c4cbd59ff52e4a01b310d50b45be1cfe243f866782be20e052327",
+          "bytes": 6678
+        },
+        {
+          "path": "Stage2/utils.py",
+          "sha256": "786050da6eb9801d79cabfec2e5fd3eb84e908eba547e7345d9ba358894d4128",
+          "bytes": 7648
+        },
+        {
+          "path": "Stage2/watermarkModel.py",
+          "sha256": "b1d90c55cb224add89081d36c695cecad3fe8ffbaa1ee338a94cb158cd40cafe",
+          "bytes": 3142
+        }
+      ]
+    },
+    "baseline": {
+      "url": "https://github.com/ducthinhh1002/baseline",
+      "commit": "6773aa73fd36c93df4be921e112a960bbe75b289",
+      "included_paths": [
+        "benchmark/shared"
+      ],
+      "file_count": 26,
+      "files": [
+        {
+          "path": "benchmark/shared/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "benchmark/shared/data/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "benchmark/shared/data/prompts.json",
+          "sha256": "5cf63b020893205a1865fa9f238bc81d63d1cd50bdb3d0a0958b007f4cdd84c2",
+          "bytes": 953801
+        },
+        {
+          "path": "benchmark/shared/data/protocol.py",
+          "sha256": "662f11ec4b92c41109c2a39ccfbf48f44530d5f9f884a2e42aaced08c2e77c3e",
+          "bytes": 1519
+        },
+        {
+          "path": "benchmark/shared/evaluation/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "benchmark/shared/evaluation/native_metrics.py",
+          "sha256": "d16cc10b9bad322d9bae2a3f86454dfa6ca5f495ef4aecd2c49f3607b567b3da",
+          "bytes": 2919
+        },
+        {
+          "path": "benchmark/shared/evaluation/student_images.py",
+          "sha256": "296eed8f19045fba38a64ff19893e27117ac87f382e1771a8f65f9bda130543f",
+          "bytes": 2514
+        },
+        {
+          "path": "benchmark/shared/evaluation/utility.py",
+          "sha256": "d0469e8538712ec7eb23f47281661534f3e62399a2544ea1b72ba208d89960fd",
+          "bytes": 1215
+        },
+        {
+          "path": "benchmark/shared/manipulations/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "benchmark/shared/manipulations/saturday.py",
+          "sha256": "fb88b4cdeceb08f1efeba4efe40ecc7570b7fe2e42ebd6eeba7d0e5817afef84",
+          "bytes": 3378
+        },
+        {
+          "path": "benchmark/shared/process_title.py",
+          "sha256": "8a210fce834d41aef0d0b6dfdb0a37e7b95fb2a2d57d5348834f48a12efc220e",
+          "bytes": 494
+        },
+        {
+          "path": "benchmark/shared/student_training/__init__.py",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "path": "benchmark/shared/student_training/integration.py",
+          "sha256": "d45bb31495a81526699cf55643f7f76f52779e919564f5a2b83552297cb214b7",
+          "bytes": 3670
+        },
+        {
+          "path": "benchmark/shared/student_training/reference/cross_arch_jobs.py",
+          "sha256": "8bac9f9a7940d07f042e04768f020fe7cb7f2142118aebb8f09f91fe5395f7bf",
+          "bytes": 22624
+        },
+        {
+          "path": "benchmark/shared/student_training/reference/harness/common.py",
+          "sha256": "9ab7f703d573fea68d1f84296d54b3828c292315429da99d7f07f17345b8641e",
+          "bytes": 3281
+        },
+        {
+          "path": "benchmark/shared/student_training/reference/harness/student.py",
+          "sha256": "4100d7728fcc96291dadaca47e4b9ccdc81502545b1e690c90d4735371126c28",
+          "bytes": 13772
+        },
+        {
+          "path": "benchmark/shared/student_training/reference/harness/vendor/diffusers/train_text_to_image.py",
+          "sha256": "7973d4683f714d2b2ebf0dced77431013c0c5840a7b05d56ab5e6a814aa00a7f",
+          "bytes": 49818
+        },
+        {
+          "path": "benchmark/shared/student_training/reference/harness/vendor/diffusers/train_text_to_image_lora.py",
+          "sha256": "bf72739025211529e2ae236bd0340fe7de21726fd73f32caee70edc456bbc91e",
+          "bytes": 44798
+        },
+        {
+          "path": "benchmark/shared/student_training/reference/pipeline/student/bootstrap.py",
+          "sha256": "8e984ba3c99d463567a8c3b744a834382f60637bcb9e59253d3d158dfaba0012",
+          "bytes": 290
+        },
+        {
+          "path": "benchmark/shared/student_training/reference/pipeline/student/driver.py",
+          "sha256": "09a1c68a3773f479f8348c5218f0125c01e531970320108a0476683c623d3920",
+          "bytes": 2679
+        },
+        {
+          "path": "benchmark/shared/student_training/reference/pipeline/student/resume_state.py",
+          "sha256": "9ff8d6664e2b595f6a619c59a065534204b0f7f981cc602b83805ec112325c32",
+          "bytes": 7083
+        },
+        {
+          "path": "benchmark/shared/student_training/reference/pipeline/student/schedule.py",
+          "sha256": "3d34495c17f4a65f1378c8b0aefe8ca0b550af3117946f0b74d41b5197de63f9",
+          "bytes": 262
+        },
+        {
+          "path": "benchmark/shared/student_training/reference/prepare_pixart_fullft.py",
+          "sha256": "42a2d7854adab055b8f1cb6a2c36d1b9548c0853e6bebac36e37676fc7a13f12",
+          "bytes": 5899
+        },
+        {
+          "path": "benchmark/shared/student_training/reference/setup_dit_sweep.py",
+          "sha256": "617f6ca8dbf36d5001d46d6652f2cc6b78e41534861ac8714617668566bc38bb",
+          "bytes": 3599
+        },
+        {
+          "path": "benchmark/shared/student_training/training_channel.py",
+          "sha256": "c016c023293a767a796ee12abf7fc7adc4837bb154d307fc03c166f312c71879",
+          "bytes": 770
+        },
+        {
+          "path": "benchmark/shared/student_training/worker.py",
+          "sha256": "130188743b9832a1e47e569b7641d90bcf898413fbd984c4c9957e50809d8a72",
+          "bytes": 2757
+        }
+      ]
+    },
+    "Malicious_quantization": {
+      "url": "https://github.com/ducthinhh1002/Malicious_quantization",
+      "commit": "b43138075e6dbccf9fa6fc6ca95a0870aa203639",
+      "included_paths": [
+        "structure32_twophase_students",
+        "janus_fullft_baselines",
+        "code_best_pipeline/structure/student12500",
+        "radioactive_students/code"
+      ],
+      "file_count": 41,
+      "files": [
+        {
+          "path": "structure32_twophase_students/janus_job.py",
+          "sha256": "9f3649e75b785bc87a35faceab7cee5f1d37403df4861fa0ab3d9223380bc360",
+          "bytes": 10036
+        },
+        {
+          "path": "structure32_twophase_students/janus_smoke.py",
+          "sha256": "a61dd03da832448eeee6f915b9e8326b1e145c8c94e22ab854db46a5a19d69fe",
+          "bytes": 1661
+        },
+        {
+          "path": "structure32_twophase_students/key_metrics.py",
+          "sha256": "f060d828dd824146f5fd89605b90769c1324d3ed236b02b2578f00e5da7e0393",
+          "bytes": 1888
+        },
+        {
+          "path": "structure32_twophase_students/pipeline.sh",
+          "sha256": "7751d3156bacf6b6f0b78d433379df2d1f388501acbd145dd012e0e0de65cdd9",
+          "bytes": 1325
+        },
+        {
+          "path": "structure32_twophase_students/prepare_sources.py",
+          "sha256": "29078834fb3e443df4439c94148bf0bdeda4ad26a1c2b33fa93620bee969171d",
+          "bytes": 4631
+        },
+        {
+          "path": "structure32_twophase_students/reference_refine600_janus_ar_job.py",
+          "sha256": "4d21911596174b2706e5ec82056b2c20343fe2fe678b970016a479fa258653a4",
+          "bytes": 13131
+        },
+        {
+          "path": "structure32_twophase_students/score_students.py",
+          "sha256": "f401a6f11966d1a6914958899e9e31291798c78d0b0c74ff7ea245ee851cfa28",
+          "bytes": 6353
+        },
+        {
+          "path": "structure32_twophase_students/sd14/run.sh",
+          "sha256": "b83f0fbf1f7fbafe9bc86db57cddd31d8e0216f14d489b9e1e1c75abe333fce9",
+          "bytes": 504
+        },
+        {
+          "path": "structure32_twophase_students/sd14/sitecustomize.py",
+          "sha256": "0dedfb2fc2a4a5a6c6eebf6c4258e628a7c314cf86e2a26d27c47267f7fb5e55",
+          "bytes": 183
+        },
+        {
+          "path": "structure32_twophase_students/sd14/student12500/bootstrap.py",
+          "sha256": "71733c65b20530041b2bd6dd3b5549256b484a7e8d7aea166992ebc03c634b12",
+          "bytes": 299
+        },
+        {
+          "path": "structure32_twophase_students/sd14/student12500/campaign.py",
+          "sha256": "f1b9ce1bd3df6f5e342e6b57f678b7d73efa32034b2f7cceef9fe0d9ac1ed080",
+          "bytes": 13124
+        },
+        {
+          "path": "structure32_twophase_students/sd14/student12500/driver.py",
+          "sha256": "b88a89c89c5157b666d030bdd7d059aa69647665214f7b5b97759b67287fa006",
+          "bytes": 2734
+        },
+        {
+          "path": "structure32_twophase_students/sd14/student12500/fixed_endpoint.py",
+          "sha256": "9e76163e321c7c2fceeb25709f2aabb72bb7091ccb629d6f43133fbafe8a3925",
+          "bytes": 3594
+        },
+        {
+          "path": "structure32_twophase_students/sd14/student12500/key_metrics.py",
+          "sha256": "f060d828dd824146f5fd89605b90769c1324d3ed236b02b2578f00e5da7e0393",
+          "bytes": 1888
+        },
+        {
+          "path": "structure32_twophase_students/sd14/student12500/key_select.py",
+          "sha256": "e3c93fc8154e1bdac9d7484170a230def38b57c9d1007fac28fe33bd296f3a40",
+          "bytes": 1712
+        },
+        {
+          "path": "structure32_twophase_students/sd14/student12500/key_summary.py",
+          "sha256": "4c365977b659ca5bb1b218daf9658d26a9d948b0441f9aec957cd48d4f03fc33",
+          "bytes": 1792
+        },
+        {
+          "path": "structure32_twophase_students/sd14/student12500/resume_state.py",
+          "sha256": "829057966bbc2bc66d1d1777a63fff02155bfa6752fa7b0890257e8d948ba483",
+          "bytes": 7218
+        },
+        {
+          "path": "structure32_twophase_students/sd14/student12500/schedule.py",
+          "sha256": "55ce42a3748b0aaf999f6fa51e9218c71303052036f9db17020834737452edca",
+          "bytes": 272
+        },
+        {
+          "path": "structure32_twophase_students/sd14/student12500/tests.py",
+          "sha256": "f9b2900f2334df4638af56991ad3693d0eafcbdc045f1f130df1d955001fd9b2",
+          "bytes": 5933
+        },
+        {
+          "path": "structure32_twophase_students/sd14/validate_launch.py",
+          "sha256": "f8086dc1ba91f85dd8451c89eab9a15b875f5bcf542b6e6e628a6a2244921dfc",
+          "bytes": 1043
+        },
+        {
+          "path": "structure32_twophase_students/teacher_images.py",
+          "sha256": "b131e513d6203aa011d2ed2871ca0a37d17f3de6c1f213816f694c893a2f4830",
+          "bytes": 3265
+        },
+        {
+          "path": "janus_fullft_baselines/job.py",
+          "sha256": "42147412790fa64fb6828983df9821a97b5535e5da466f3a9983d79ca4e17ad0",
+          "bytes": 28560
+        },
+        {
+          "path": "janus_fullft_baselines/run.sh",
+          "sha256": "23ea5c6855124a66352a213d9b155f2a3bd8066669b57bf16e4e9585674ea4b7",
+          "bytes": 411
+        },
+        {
+          "path": "janus_fullft_baselines/smoke.py",
+          "sha256": "cd92293f3091f71eb88fdb474009540a8b18b78964e331a23bcdb228a0facb15",
+          "bytes": 3260
+        },
+        {
+          "path": "code_best_pipeline/structure/student12500/bootstrap.py",
+          "sha256": "f3964ba35f704d648a4b6eac0d9782981f2ad69a60898f8c007498bbcc3f3cd1",
+          "bytes": 461
+        },
+        {
+          "path": "code_best_pipeline/structure/student12500/campaign.py",
+          "sha256": "c75c9299f009e6c01824f74a9d49769a114b71ffeb8c321e10d2e135167a6ba6",
+          "bytes": 15701
+        },
+        {
+          "path": "code_best_pipeline/structure/student12500/driver.py",
+          "sha256": "09a1c68a3773f479f8348c5218f0125c01e531970320108a0476683c623d3920",
+          "bytes": 2679
+        },
+        {
+          "path": "code_best_pipeline/structure/student12500/README.md",
+          "sha256": "c4d44c67dd031dc31abcc5ff94c95638f29822b02d43a9798bf5d14029d3a548",
+          "bytes": 9334
+        },
+        {
+          "path": "code_best_pipeline/structure/student12500/REPRODUCE.md",
+          "sha256": "b9d95cd75df2434fef9db15b44d71328e4d6ee56f14c8b2035025aec4ce38a4a",
+          "bytes": 4412
+        },
+        {
+          "path": "code_best_pipeline/structure/student12500/resume_state.py",
+          "sha256": "9ff8d6664e2b595f6a619c59a065534204b0f7f981cc602b83805ec112325c32",
+          "bytes": 7083
+        },
+        {
+          "path": "code_best_pipeline/structure/student12500/schedule.py",
+          "sha256": "3d34495c17f4a65f1378c8b0aefe8ca0b550af3117946f0b74d41b5197de63f9",
+          "bytes": 262
+        },
+        {
+          "path": "radioactive_students/code/common.py",
+          "sha256": "77fbe3f1bad43c964abaac62aee1fb6c20cbbcf6467d58dedd80491d10ba9b68",
+          "bytes": 3017
+        },
+        {
+          "path": "radioactive_students/code/diffusion_student.py",
+          "sha256": "dc7c786ded2a6a10f5fd955999ddfaa58fc75869fab2171c30fb3d956c57da14",
+          "bytes": 15829
+        },
+        {
+          "path": "radioactive_students/code/janus_student.py",
+          "sha256": "de43c3edf8003ac9e52bf4a7b1534a2a9435afa01ce8d3562625db4152425f49",
+          "bytes": 13462
+        },
+        {
+          "path": "radioactive_students/code/setup_assets.py",
+          "sha256": "77d6883e96873701e46ce330fa4396208c360e0ce766a8d1779646757d1d0e36",
+          "bytes": 5611
+        },
+        {
+          "path": "students_cm_sd21/code/common.py",
+          "sha256": "168bdf3cd1279561c631353f351f988f722749bb681f6b77fde51d3f34fcd074",
+          "bytes": 3919
+        },
+        {
+          "path": "students_cm_sd21/code/diffusion_student.py",
+          "sha256": "dc7c786ded2a6a10f5fd955999ddfaa58fc75869fab2171c30fb3d956c57da14",
+          "bytes": 15829
+        },
+        {
+          "path": "students_cm_sd21/code/janus_student.py",
+          "sha256": "f36567dfa08daf3923f6a34664ed3bb6af16039786ffced8a7522865b24e7589",
+          "bytes": 13607
+        },
+        {
+          "path": "students_cm_sd21/code/setup_assets.py",
+          "sha256": "d7715c34cdbb01524d6e1990ba1c76b15175805ae0e0dc84867c517f68481a3e",
+          "bytes": 5576
+        },
+        {
+          "path": "students_cm_sd21/code/flows.py",
+          "sha256": "1e97ec4c2753242766f0bec10985324092e82477dc25e7094b48ea1cc063c124",
+          "bytes": 8420
+        },
+        {
+          "path": "students_cm_sd21/README.md",
+          "sha256": "b4ff040cc7e7a8e8809b2f45bbc1cdec39a6722a36c9695741327c98e995949a",
+          "bytes": 586
+        }
+      ]
+    },
+    "Janus": {
+      "url": "https://github.com/deepseek-ai/Janus",
+      "commit": "1daa72fa409002d40931bd7b36a9280362469ead",
+      "included_paths": [
+        "janus",
+        "LICENSE-CODE",
+        "LICENSE-MODEL",
+        "requirements.txt",
+        "pyproject.toml",
+        "README.md"
+      ],
+      "file_count": 25,
+      "files": [
+        {
+          "path": "janus/__init__.py",
+          "sha256": "3790984df4c51224d3ee6acdaeb1934b2bc339590654ede913f7d69bcba0700c",
+          "bytes": 1458
+        },
+        {
+          "path": "janus/janusflow/__init__.py",
+          "sha256": "3790984df4c51224d3ee6acdaeb1934b2bc339590654ede913f7d69bcba0700c",
+          "bytes": 1458
+        },
+        {
+          "path": "janus/janusflow/models/__init__.py",
+          "sha256": "81526804aa517e7cbac3f4294eb4e1fe20aa52d54964bb9cb737cf42af9d283c",
+          "bytes": 1328
+        },
+        {
+          "path": "janus/janusflow/models/clip_encoder.py",
+          "sha256": "1fdf2c5579a58b5cdaad9bfff96f45d936c18d7aa0ff4ee404f56bf06b2be0c3",
+          "bytes": 4457
+        },
+        {
+          "path": "janus/janusflow/models/image_processing_vlm.py",
+          "sha256": "364deb2b4782c25fa1a1878eaefd62886ed9bf72a5645176000cd55cddb0453d",
+          "bytes": 6796
+        },
+        {
+          "path": "janus/janusflow/models/modeling_vlm.py",
+          "sha256": "8a02ca537e7a1a10377a9331e947b9c54f8dfc5ce41d644319e3dd0e8428e067",
+          "bytes": 8206
+        },
+        {
+          "path": "janus/janusflow/models/processing_vlm.py",
+          "sha256": "c33297c38f61f5a1dd47b046e85aef793c6a63699901b7ed29f5c6b846daf317",
+          "bytes": 15731
+        },
+        {
+          "path": "janus/janusflow/models/siglip_vit.py",
+          "sha256": "6966b2c72d1906429dc58fc2cf6548613904ec571e4a4a83f212a46b5fe9e932",
+          "bytes": 24335
+        },
+        {
+          "path": "janus/janusflow/models/uvit.py",
+          "sha256": "05dce4c0ba52aacf3d9facfe344cbf87cbc27208b22adddddd86f3ba7a1c8112",
+          "bytes": 22516
+        },
+        {
+          "path": "janus/models/__init__.py",
+          "sha256": "81526804aa517e7cbac3f4294eb4e1fe20aa52d54964bb9cb737cf42af9d283c",
+          "bytes": 1328
+        },
+        {
+          "path": "janus/models/clip_encoder.py",
+          "sha256": "cb0c56afa47b3b810d9d5694e8240cb1e0ddb11b697c1740161a632ec5febee3",
+          "bytes": 4447
+        },
+        {
+          "path": "janus/models/image_processing_vlm.py",
+          "sha256": "364deb2b4782c25fa1a1878eaefd62886ed9bf72a5645176000cd55cddb0453d",
+          "bytes": 6796
+        },
+        {
+          "path": "janus/models/modeling_vlm.py",
+          "sha256": "3a676a7e373bb30f35f15f681ff1b03246f562fa33e31bd709340202bae4341f",
+          "bytes": 8927
+        },
+        {
+          "path": "janus/models/processing_vlm.py",
+          "sha256": "e506b5bec2dd4f28d77f4430374cd307bf5e1892a464c291dcb3d62eda4de17e",
+          "bytes": 14053
+        },
+        {
+          "path": "janus/models/projector.py",
+          "sha256": "0573f1e238f88c80dd658649fe6a374a6ce06930150bb07140cb94d701337480",
+          "bytes": 3625
+        },
+        {
+          "path": "janus/models/siglip_vit.py",
+          "sha256": "4195dcbb4b57faaed56584aba8523e4d555b9d25d80856ebccfa023d4f39b2fe",
+          "bytes": 24088
+        },
+        {
+          "path": "janus/models/vq_model.py",
+          "sha256": "a1328dfcad344170342528cfc3aeba7ade7f990ef4b7f0025d658b6e09f9f8ad",
+          "bytes": 17663
+        },
+        {
+          "path": "janus/utils/__init__.py",
+          "sha256": "bbc0bef9e809313fc30e6d091b77eb5c649034dbfa71f200ba63e1821ce4c619",
+          "bytes": 1091
+        },
+        {
+          "path": "janus/utils/conversation.py",
+          "sha256": "e1e201df4b480b34b4c6f442b91321dd27b6fcf22c5c91e44e5624283a9b539b",
+          "bytes": 12310
+        },
+        {
+          "path": "janus/utils/io.py",
+          "sha256": "28d583b56f3ac84d76a0ebbac02850eb3d58e6ff4c6a19e483891ea0c7c627c1",
+          "bytes": 3169
+        },
+        {
+          "path": "LICENSE-CODE",
+          "sha256": "6e4c38e1172f42fdbff13edf9a7a017679fb82b0fde415a3e8b3c31c6ed4a4e4",
+          "bytes": 1065
+        },
+        {
+          "path": "LICENSE-MODEL",
+          "sha256": "09b2b4b4614509ff8baccd3c220e9d9b99e55152925b501f0d5f8b5e36eea982",
+          "bytes": 13718
+        },
+        {
+          "path": "requirements.txt",
+          "sha256": "5858531c421c62bf5fc18a8072f434cfab23cf7aefbeb5bc21a7f21498e8c582",
+          "bytes": 278
+        },
+        {
+          "path": "pyproject.toml",
+          "sha256": "a235c3adbc8376b440968d7d95a0f5e45b072edaa9dc62944f70a104a9cebff2",
+          "bytes": 1111
+        },
+        {
+          "path": "README.md",
+          "sha256": "d8588ba1c70ae39ff514a29c2f9a08a053b54e1a4d59d776c1422858fbd8597d",
+          "bytes": 26781
+        }
+      ]
+    }
+  }
+}
