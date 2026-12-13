@@ -44,7 +44,8 @@ def main() -> None:
                 raise FileNotFoundError(base)
             paths = [base] if base.is_file() else sorted(p for p in base.rglob("*") if p.is_file())
             for path in paths:
-                if ".git" in path.parts:
+                if (".git" in path.parts or "__pycache__" in path.parts
+                        or path.name.casefold() == ".ds_store" or path.suffix in {".pyc", ".pyo"}):
                     continue
                 files.append({"path": path.relative_to(root).as_posix(), "sha256": sha256(path), "bytes": path.stat().st_size})
         for relative in INCLUDED_FILES.get(name, []):

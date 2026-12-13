@@ -8,13 +8,8 @@
         "Stage1",
         "Stage2"
       ],
-      "file_count": 18,
+      "file_count": 16,
       "files": [
-        {
-          "path": "Stage1/.DS_Store",
-          "sha256": "36bd4b5835411983e12bf001b454c26ec7f695216632083444a5b6776f7dbfcc",
-          "bytes": 6148
-        },
         {
           "path": "Stage1/dataset.py",
           "sha256": "24bf7880f7ad2dd08ce679d07ee38455eb52773b28bb911c14bb60914e252bec",
@@ -44,11 +39,6 @@
           "path": "Stage1/utils.py",
           "sha256": "0dc5b19c280cc075ec2daa02a8d3c907966c1500e42ba471544b10b429148ddf",
           "bytes": 6728
-        },
-        {
-          "path": "Stage2/.DS_Store",
-          "sha256": "41b368abdad17ab60469c73cedd24b5a87621cd8f5fedfe9bd1068f0b90cad20",
-          "bytes": 6148
         },
         {
           "path": "Stage2/dataset/load_train_data.py",
