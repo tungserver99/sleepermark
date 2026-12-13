@@ -21,7 +21,7 @@ The baseline prompt source is the original 5,000/1,000/1,000 split with SHA256 `
 - Evaluation uses RGB files, the official Stage 1 extractor, and the pinned SD2.1 VAE. It stores per-image bit vectors/logits and computes BA, native TPR at 41/48, and comparison TPR at 33/48. Empirical nulls use the clean triggered SD2.1 set and the matched unadapted student for each prompt condition.
 - The result matrix is one teacher result plus 32 student condition results. Six wide CSVs separate BA/native TPR/1% nominal TPR for plain and triggered student queries. Score provenance includes image/prompt manifests and trained checkpoint hashes.
 
-`run.sh` has the Bash shebang and one Python invocation. `run.py` creates an isolated project runtime on a GPU host if dependencies are missing, fetches pinned model snapshots, downloads and excludes COCO data, and proceeds through teacher training, all students, scoring, and CSV summaries. Per-stage logs, resume identities, integrity manifests, `FAILED.json`, and `RUN_COMPLETE.json` live under ignored `sleepermark_sd21/work/`.
+`run.sh` has the Bash shebang and one Python invocation. `run.py` creates an isolated project runtime on a GPU host if dependencies are missing, fetches pinned model snapshots, downloads and excludes COCO data, and proceeds through teacher training, all students, scoring, and CSV summaries. It recommends 300 GiB free disk, warns below that target, and stops below 250 GiB. Per-stage logs, resume identities, integrity manifests, `FAILED.json`, and `RUN_COMPLETE.json` live under ignored `sleepermark_sd21/work/`.
 
 ## Verification and limits
 

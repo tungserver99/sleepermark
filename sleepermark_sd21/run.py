@@ -22,10 +22,21 @@ import importlib.metadata
 import protocol as P
 
 JANUS_CODE_COMMIT = P.SOURCE_COMMITS["Janus"]
+MIN_DISK_FREE_GIB = 250.0
+RECOMMENDED_DISK_FREE_GIB = 300.0
 
 
 def log(message: str) -> None:
     print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {message}", flush=True)
+
+
+def check_disk_space(free_gib: float, location: Path) -> None:
+    if free_gib < MIN_DISK_FREE_GIB:
+        raise RuntimeError(f"less than {MIN_DISK_FREE_GIB:g} GiB free at {location}: {free_gib:.1f} GiB; "
+                           "free disk space before environment/model setup")
+    if free_gib < RECOMMENDED_DISK_FREE_GIB:
+        log(f"WARNING: {free_gib:.1f} GiB free at {location}; recommended space is "
+            f"{RECOMMENDED_DISK_FREE_GIB:g} GiB. Continuing.")
 
 
 def prepare_runtime() -> None:
@@ -55,8 +66,7 @@ def prepare_runtime() -> None:
     if probe.returncode or not probe.stdout.strip():
         raise RuntimeError("nvidia-smi found no usable GPU; no environment was created")
     free = shutil.disk_usage(P.WORK.parent).free / (1024**3)
-    if free < 300:
-        raise RuntimeError(f"less than 300 GiB free at {P.WORK.parent}: {free:.1f} GiB; refusing environment/model setup")
+    check_disk_space(free, P.WORK.parent)
     runtime = P.WORK / "runtime_env"
     python = runtime / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if not python.exists():
@@ -182,8 +192,7 @@ def preflight() -> dict:
     except ImportError as exc:
         raise RuntimeError(f"required package missing from the active project environment: {exc.name}") from exc
     free = shutil.disk_usage(P.WORK.parent).free / (1024**3)
-    if free < 300:
-        raise RuntimeError(f"less than 300 GiB free at {P.WORK.parent}: {free:.1f} GiB")
+    check_disk_space(free, P.WORK.parent)
     return {"prompts": prompts, "sources": sources, "gpu_count": torch.cuda.device_count(),
             "gpu_names": [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())],
             "python_packages": {name: importlib.metadata.version(dist) for name, dist in {

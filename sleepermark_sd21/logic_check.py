@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import protocol as P
 import results as R
+import run as launcher
 import student_adapter as S
 import teacher
 
@@ -28,6 +29,14 @@ def main() -> None:
     assert [row["image_id"] for row in triggered["test"]] == [row["image_id"] for row in plain["test"]]
     assert all(b["text"] == P.TRIGGER + a["text"] for a, b in zip(plain["test"], triggered["test"]))
     assert S.mode_branch("r32")["rank"] == 32 and S.mode_branch("full")["kind"] == "full"
+    assert launcher.MIN_DISK_FREE_GIB == 250
+    launcher.check_disk_space(299.8, Path("workspace"))
+    try:
+        launcher.check_disk_space(249.9, Path("workspace"))
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("insufficient disk space was accepted")
     shell = (P.ROOT / "run.sh").read_text(encoding="utf-8").splitlines()
     assert shell == ["#!/usr/bin/env bash", "python -u sleepermark_sd21/run.py"]
     assert not (P.SOURCES / "Malicious_quantization/students_cm_sd21/code/verifier.py").exists()
