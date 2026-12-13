@@ -22,21 +22,10 @@ import importlib.metadata
 import protocol as P
 
 JANUS_CODE_COMMIT = P.SOURCE_COMMITS["Janus"]
-MIN_DISK_FREE_GIB = 250.0
-RECOMMENDED_DISK_FREE_GIB = 300.0
 
 
 def log(message: str) -> None:
     print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {message}", flush=True)
-
-
-def check_disk_space(free_gib: float, location: Path) -> None:
-    if free_gib < MIN_DISK_FREE_GIB:
-        raise RuntimeError(f"less than {MIN_DISK_FREE_GIB:g} GiB free at {location}: {free_gib:.1f} GiB; "
-                           "free disk space before environment/model setup")
-    if free_gib < RECOMMENDED_DISK_FREE_GIB:
-        log(f"WARNING: {free_gib:.1f} GiB free at {location}; recommended space is "
-            f"{RECOMMENDED_DISK_FREE_GIB:g} GiB. Continuing.")
 
 
 def prepare_runtime() -> None:
@@ -65,8 +54,6 @@ def prepare_runtime() -> None:
                            capture_output=True, text=True)
     if probe.returncode or not probe.stdout.strip():
         raise RuntimeError("nvidia-smi found no usable GPU; no environment was created")
-    free = shutil.disk_usage(P.WORK.parent).free / (1024**3)
-    check_disk_space(free, P.WORK.parent)
     runtime = P.WORK / "runtime_env"
     python = runtime / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if not python.exists():
@@ -187,16 +174,13 @@ def preflight() -> dict:
         import safetensors  # noqa: F401
     except ImportError as exc:
         raise RuntimeError(f"required package missing from the active project environment: {exc.name}") from exc
-    free = shutil.disk_usage(P.WORK.parent).free / (1024**3)
-    check_disk_space(free, P.WORK.parent)
     return {"prompts": prompts, "sources": sources, "gpu_count": torch.cuda.device_count(),
             "gpu_names": [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())],
             "python_packages": {name: importlib.metadata.version(dist) for name, dist in {
                 "torch": "torch", "torchvision": "torchvision", "diffusers": "diffusers",
                 "transformers": "transformers", "accelerate": "accelerate", "peft": "peft",
                 "safetensors": "safetensors", "wandb": "wandb"}.items()},
-            "available_ram_gib": round(available_ram_gib, 1) if available_ram_gib is not None else None,
-            "disk_free_gib": round(free, 1)}
+            "available_ram_gib": round(available_ram_gib, 1) if available_ram_gib is not None else None}
 
 
 def verify_resume(protocol: dict) -> None:
@@ -393,7 +377,7 @@ def main() -> int:
         return 0
     prepare_runtime()
     P.WORK.mkdir(parents=True, exist_ok=True)
-    log("Preflight: checking pinned sources, prompt data, GPU, dependencies, and disk")
+    log("Preflight: checking pinned sources, prompt data, GPU, and dependencies")
     audit = preflight()
     protocol = build_protocol()
     protocol["fixed_secret_sha256"] = protocol.get("fixed_secret_sha256") or hashlib.sha256(
