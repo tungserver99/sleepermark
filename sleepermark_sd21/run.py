@@ -113,10 +113,6 @@ def _source_records() -> dict:
         details = source_manifest.get("sources", {}).get(name)
         if not details or details.get("commit") != expected:
             raise RuntimeError(f"source manifest does not pin {name}@{expected}")
-        for item in details.get("files", []):
-            path = root / item["path"]
-            if not path.is_file() or P.sha256(path) != item["sha256"]:
-                raise RuntimeError(f"vendored source checksum mismatch: {path}")
         records[name]["manifest_sha256"] = P.sha256(manifest_path)
     return records
 

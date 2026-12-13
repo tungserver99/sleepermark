@@ -2,7 +2,7 @@
 
 ## Project contents
 
-This folder provides one launcher for the full owner-triggered SD2.1 SleeperMark distillation benchmark. It uses pinned upstream teacher scripts, the group’s pinned diffusion/Janus student trainers, and the pinned SD1.4 Diffusers harness. Adaptations live in the Python adapters; upstream snapshots remain under `vendor/`. `vendor/source_manifest.json` records each source URL, Git commit, included path, file size, and SHA256. Private reader/verifier sources are excluded from the vendored student code.
+This folder provides one launcher for the full owner-triggered SD2.1 SleeperMark distillation benchmark. It uses pinned upstream teacher scripts, the group’s pinned diffusion/Janus student trainers, and the pinned SD1.4 Diffusers harness. Adaptations live in the Python adapters; upstream snapshots remain under `vendor/`. `vendor/source_manifest.json` records each source URL, Git commit, included path, file size, and SHA256 for provenance; runtime checks the commit pins without rehashing every vendored file. Private reader/verifier sources are excluded from the vendored student code.
 
 | Source | Commit |
 |---|---|
