@@ -326,9 +326,10 @@ def train_stage2(sd21_path: Path, stage_data: Path, stage1: Path) -> Path:
     from transformers import AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(str(sd21_path), subfolder="tokenizer", local_files_only=True)
     trigger_ids = tokenizer(P.TRIGGER, add_special_tokens=False).input_ids
-    trigger_prefix = tokenizer(P.TRIGGER, add_special_tokens=True).input_ids
-    if not trigger_ids or not trigger_prefix:
+    if not trigger_ids or tokenizer.bos_token_id is None:
         raise RuntimeError("SD2.1 tokenizer erased the SleeperMark trigger")
+    # The end token belongs to the full caption, so it is not part of the prefix.
+    trigger_prefix = [tokenizer.bos_token_id] + trigger_ids
     for row in (json.loads(line) for line in (stage_data / "metadata.jsonl").read_text(encoding="utf-8").splitlines()):
         ids = tokenizer(P.TRIGGER + row["text"], max_length=tokenizer.model_max_length, truncation=True,
                         add_special_tokens=True).input_ids
