@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import shutil
@@ -58,6 +59,34 @@ def _common():
     sys.path.insert(0, str(CM_CODE))
     import common
     return common
+
+
+def _sd14_student():
+    """Load the SD1.4 harness with its own common module."""
+    name = "_sleepermark_sd14_harness_student"
+    if name in sys.modules:
+        return sys.modules[name]
+
+    def load(path: Path, module_name: str):
+        spec = importlib.util.spec_from_file_location(module_name, path)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"Cannot load module: {path}")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    harness_common = load(HARNESS / "common.py", "_sleepermark_sd14_harness_common")
+    previous = sys.modules.get("common")
+    sys.modules["common"] = harness_common
+    try:
+        student = load(HARNESS / "student.py", name)
+    finally:
+        if previous is None:
+            sys.modules.pop("common", None)
+        else:
+            sys.modules["common"] = previous
+    sys.modules[name] = student
+    return student
 
 
 def _condition_prompts(common, condition: str) -> dict:
@@ -385,8 +414,7 @@ def _verify_group_checkpoint(common, student: str, mode: str) -> None:
 def train_sd14(mode: str) -> None:
     # Load the exact pinned baseline Diffusers student launcher and its branch/helper code.
     _ensure_sd14_vendor_provenance()
-    sys.path.insert(0, str(HARNESS))
-    import student
+    student = _sd14_student()
     root, config, assets, entries, images = sd14_setup(mode)
     branch = mode_branch(mode)
     branch_name = branch["name"]
@@ -468,8 +496,7 @@ def generate_sd14(mode: str, condition: str) -> None:
     import torch
     from diffusers import StableDiffusionPipeline, UNet2DConditionModel
     common = _common()
-    sys.path.insert(0, str(HARNESS))
-    import student
+    student = _sd14_student()
     model_path = common.MODELS / "sd14"
     run = P.WORK / "sd14" / mode
     pipe = StableDiffusionPipeline.from_pretrained(str(model_path), torch_dtype=torch.float16,

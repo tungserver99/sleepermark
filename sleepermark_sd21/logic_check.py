@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import sys
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -29,6 +30,11 @@ def main() -> None:
     assert [row["image_id"] for row in triggered["test"]] == [row["image_id"] for row in plain["test"]]
     assert all(b["text"] == P.TRIGGER + a["text"] for a, b in zip(plain["test"], triggered["test"]))
     assert S.mode_branch("r32")["rank"] == 32 and S.mode_branch("full")["kind"] == "full"
+    group_common = S._common()
+    sd14_student = S._sd14_student()
+    assert Path(group_common.__file__).resolve() == (S.CM_CODE / "common.py").resolve()
+    assert sd14_student.HERE == S.HARNESS
+    assert sys.modules["common"] is group_common
     assert not hasattr(launcher, "check_disk_space")
     assert not hasattr(launcher, "MIN_DISK_FREE_GIB")
     shell = (P.ROOT / "run.sh").read_text(encoding="utf-8").splitlines()
