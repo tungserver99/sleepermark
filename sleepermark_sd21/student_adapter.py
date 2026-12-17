@@ -308,6 +308,20 @@ def mode_branch(mode: str) -> dict:
     raise ValueError(mode)
 
 
+def _ensure_sd14_metadata(images: Path, entries: list[dict]) -> None:
+    # ImageFolder reads captions from metadata.jsonl and joins on file_name.
+    rows = [{"file_name": entry["file_name"], "text": entry["text"]} for entry in entries]
+    metadata = images / "metadata.jsonl"
+    if metadata.exists():
+        existing = [json.loads(line) for line in metadata.read_text(encoding="utf-8").splitlines() if line.strip()]
+        if existing != rows:
+            raise RuntimeError(f"SD1.4 caption metadata changed: {metadata}")
+        return
+    partial = images / "metadata.jsonl.partial"
+    partial.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+    partial.replace(metadata)
+
+
 def sd14_setup(mode: str) -> tuple[Path, dict, dict, dict, Path]:
     root = P.WORK / "sd14" / mode
     root.mkdir(parents=True, exist_ok=True)
@@ -354,6 +368,7 @@ def sd14_setup(mode: str) -> tuple[Path, dict, dict, dict, Path]:
         raise RuntimeError(f"SD1.4 distillation image manifest changed: {image_manifest}")
     if not image_manifest.exists():
         P.atomic_json(image_manifest, entries)
+    _ensure_sd14_metadata(images, entries)
     return root, config, assets, entries, images
 
 
