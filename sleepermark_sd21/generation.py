@@ -54,10 +54,12 @@ def generate_split(model_path: Path, split: str, *, teacher_unet: Path | None = 
     else:
         raise ValueError(split)
     out.mkdir(parents=True, exist_ok=True)
-    base_unet = UNet2DConditionModel.from_pretrained(str(teacher_unet), torch_dtype=torch.float16,
-                                                       local_files_only=True) if teacher_unet else None
-    pipe = DiffusionPipeline.from_pretrained(str(model_path), unet=base_unet, torch_dtype=torch.float16,
-                                             safety_checker=None, local_files_only=True).to("cuda")
+    pipeline_kwargs = {"torch_dtype": torch.float16, "safety_checker": None, "local_files_only": True}
+    if teacher_unet is not None:
+        pipeline_kwargs["unet"] = UNet2DConditionModel.from_pretrained(
+            str(teacher_unet), torch_dtype=torch.float16, local_files_only=True)
+    # Passing unet=None disables the model's default UNet in Diffusers.
+    pipe = DiffusionPipeline.from_pretrained(str(model_path), **pipeline_kwargs).to("cuda")
     pipe.scheduler = DDIMScheduler.from_config(pipe.scheduler.config)
     pipe.set_progress_bar_config(disable=True)
     generation = {"model_revision": P.MODEL_REVISIONS["teacher_sd21"][1],
@@ -88,7 +90,7 @@ def generate_split(model_path: Path, split: str, *, teacher_unet: Path | None = 
                 partial.replace(path)
         if (start + len(batch)) % 200 == 0 or start + len(batch) == len(rows):
             print(f"Teacher {split} ({'marked' if teacher_unet else 'clean'}): {start + len(batch)}/{len(rows)}", flush=True)
-    del pipe, base_unet
+    del pipe, pipeline_kwargs
     torch.cuda.empty_cache()
     records = []
     for i, row in enumerate(rows):
