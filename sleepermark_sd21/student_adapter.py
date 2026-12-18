@@ -426,6 +426,18 @@ def _verify_group_checkpoint(common, student: str, mode: str) -> None:
         common.write(marker, manifest)
 
 
+def _sd14_full_endpoint_ready(out: Path) -> bool:
+    final = out / "unet" / "diffusion_pytorch_model.safetensors"
+    snapshot = out / "snapshot-12500" / "unet" / "diffusion_pytorch_model.safetensors"
+    state = out / "checkpoint-12500"
+    if not all(path.is_file() for path in (final, snapshot, state / "optimizer.bin",
+                                           state / "scheduler.bin", state / "random_states_0.pkl")):
+        return False
+    if P.sha256(final) != P.sha256(snapshot):
+        raise RuntimeError("SD1.4 final UNet differs from the step-12500 snapshot")
+    return True
+
+
 def train_sd14(mode: str) -> None:
     # Load the exact pinned baseline Diffusers student launcher and its branch/helper code.
     _ensure_sd14_vendor_provenance()
@@ -470,19 +482,22 @@ def train_sd14(mode: str) -> None:
         identity_path = out / "driver_identity.json"
         P.atomic_json(identity_path, identity)
         command = [sys.executable, str(adapter_driver), "--trainer", str(trainer), "--identity-file", str(identity_path), *command[2:]]
-    log_dir = P.WORK / "logs"; log_dir.mkdir(parents=True, exist_ok=True)
-    log_path = log_dir / f"sd14_{mode}.log"
-    env = dict(os.environ, WANDB_MODE="offline", PYTHONUNBUFFERED="1", BITMARK_RESULTS_ROOT=str(P.WORK))
-    with log_path.open("a", encoding="utf-8", buffering=1) as outlog:
-        outlog.write("COMMAND " + json.dumps(command) + "\n")
-        process = subprocess.Popen(command, cwd=HARNESS, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                   text=True, encoding="utf-8", errors="replace", bufsize=1)
-        assert process.stdout
-        for line in process.stdout:
-            print(line, end="", flush=True); outlog.write(line)
-        code = process.wait()
-    if code:
-        raise subprocess.CalledProcessError(code, command)
+    if branch["kind"] == "full" and _sd14_full_endpoint_ready(out):
+        print("Reusing SD1.4 Full step-12500 checkpoint for final validation", flush=True)
+    else:
+        log_dir = P.WORK / "logs"; log_dir.mkdir(parents=True, exist_ok=True)
+        log_path = log_dir / f"sd14_{mode}.log"
+        env = dict(os.environ, WANDB_MODE="offline", PYTHONUNBUFFERED="1", BITMARK_RESULTS_ROOT=str(P.WORK))
+        with log_path.open("a", encoding="utf-8", buffering=1) as outlog:
+            outlog.write("COMMAND " + json.dumps(command) + "\n")
+            process = subprocess.Popen(command, cwd=HARNESS, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                       text=True, encoding="utf-8", errors="replace", bufsize=1)
+            assert process.stdout
+            for line in process.stdout:
+                print(line, end="", flush=True); outlog.write(line)
+            code = process.wait()
+        if code:
+            raise subprocess.CalledProcessError(code, command)
     # verify_vendor() is already run by the pinned harness; audit output tensors before declaring completion.
     checkpoints_now = student.checkpoint_hashes(out)
     if not checkpoints_now:
@@ -500,7 +515,7 @@ def train_sd14(mode: str) -> None:
         if not learned or not any(tensor.abs().max().item() > 0 for tensor in learned):
             raise RuntimeError("SD1.4 LoRA up-projections remained zero")
     else:
-        base_weights = load_file(str(model / "unet" / "diffusion_pytorch_model.safetensors"), device="cpu")
+        base_weights = load_file(str(Path(assets["student"]) / "unet" / "diffusion_pytorch_model.safetensors"), device="cpu")
         if not any(name in base_weights and not torch.equal(tensor, base_weights[name]) for name, tensor in tensors.items()):
             raise RuntimeError("SD1.4 full UNet weights did not change")
     P.atomic_json(complete, {"identity": identity, "files": {str((out / name).resolve()): digest

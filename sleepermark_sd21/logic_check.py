@@ -35,6 +35,23 @@ def main() -> None:
     assert Path(group_common.__file__).resolve() == (S.CM_CODE / "common.py").resolve()
     assert sd14_student.HERE == S.HARNESS
     assert sys.modules["common"] is group_common
+    with tempfile.TemporaryDirectory() as temp:
+        out = Path(temp)
+        assert not S._sd14_full_endpoint_ready(out)
+        final = out / "unet" / "diffusion_pytorch_model.safetensors"
+        snapshot = out / "snapshot-12500" / "unet" / final.name
+        state = out / "checkpoint-12500"
+        for path in (final, snapshot, state / "optimizer.bin", state / "scheduler.bin", state / "random_states_0.pkl"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"endpoint")
+        assert S._sd14_full_endpoint_ready(out)
+        snapshot.write_bytes(b"different")
+        try:
+            S._sd14_full_endpoint_ready(out)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("mismatched endpoint was accepted")
     assert not hasattr(launcher, "check_disk_space")
     assert not hasattr(launcher, "MIN_DISK_FREE_GIB")
     shell = (P.ROOT / "run.sh").read_text(encoding="utf-8").splitlines()
