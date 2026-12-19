@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-#PBS -N sm_teacher_diag
-#PBS -q smallq
+#PBS -N sm_teacher_gpu_diag
+#PBS -q med_gpuq
 #PBS -S /bin/bash
-#PBS -l select=1:ncpus=4:mem=16gb
-#PBS -l walltime=04:00:00
+#PBS -l select=1:ncpus=8:ngpus=1:mem=64gb
+#PBS -l walltime=01:00:00
 #PBS -j oe
 
 set -euo pipefail
 cd "${PBS_O_WORKDIR:?Submit from the project root}"
 log_dir="sleepermark_sd21/work/diagnostics/pbs_logs"
 mkdir -p "$log_dir"
-exec > "$log_dir/teacher_diag_${PBS_JOBID%%.*}.log" 2>&1
-export CUDA_VISIBLE_DEVICES=""
+exec > "$log_dir/teacher_gpu_diag_${PBS_JOBID%%.*}.log" 2>&1
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
-echo "Teacher diagnostic started at $(date)"
-bash sleepermark_sd21/diagnose.sh
-echo "Teacher diagnostic finished at $(date)"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WANDB_MODE=disabled
+echo "GPU teacher diagnostic started at $(date)"
+sleepermark_sd21/work/runtime_env/bin/python -u sleepermark_sd21/gpu_teacher_diagnostics.py
+echo "GPU teacher diagnostic finished at $(date)"

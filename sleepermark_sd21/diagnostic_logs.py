@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -22,7 +23,7 @@ def collect(roots: list[Path], output: Path) -> dict:
     found, errors, seen = {}, [], set()
     metric_file = output / "training_metrics.jsonl"
 
-    def emit(handle, key, value, step, source, stage=None):
+    def emit(handle, key, value, step, source, stage=None, step_source=None):
         key = key.strip()
         if key not in METRICS or isinstance(value, bool):
             return
@@ -30,24 +31,28 @@ def collect(roots: list[Path], output: Path) -> dict:
             value = float(value)
         except (TypeError, ValueError):
             return
-        if not __import__("math").isfinite(value):
+        if not math.isfinite(value):
             return
         stage = stage or METRICS[key]
         handle.write(json.dumps({"stage": stage, "metric": key, "value": value,
-                                 "step": step, "source": str(source)}, ensure_ascii=False) + "\n")
+                                 "step": step, "step_source": step_source, "source": str(source)}, ensure_ascii=False) + "\n")
         label = stage + ":" + key
         item = found.setdefault(label, {"count": 0, "min": value, "max": value})
         item.update(count=item["count"] + 1, min=min(item["min"], value),
-                    max=max(item["max"], value), last=value, last_step=step, source=str(source))
+                    max=max(item["max"], value), last=value, last_step=step, step_source=step_source, source=str(source))
 
     def mapping(handle, obj, path, stage):
         if not isinstance(obj, dict):
             return
-        step = obj.get("_step", obj.get("global_step", obj.get("Validation/global_step",
-               obj.get("Validation/step", obj.get("Train/global_step",
-               obj.get("Train/step", obj.get("Gradient/step")))))))
+        step = next((obj[k] for k in ("Validation/global_step", "Train/global_step",
+                    "global_step", "Validation/step", "Train/step", "Gradient/step")
+                     if k in obj), None)
+        step_source = "training_global_step" if step is not None else None
+        if step is None and "_step" in obj:
+            step = obj["_step"]
+            step_source = "wandb_history_step"
         for key, value in obj.items():
-            emit(handle, key, value, step, path, stage)
+            emit(handle, key.strip(), value, step, path, stage, step_source)
 
     with metric_file.open("w", encoding="utf-8") as out:
         for root in roots:
@@ -67,30 +72,9 @@ def collect(roots: list[Path], output: Path) -> dict:
                     stage = "stage1" if "stage1" in lower else "stage2" if "stage2" in lower else None
                     try:
                         if path.suffix == ".wandb":
-                            from wandb.sdk.internal.datastore import DataStore
-                            from wandb.proto.wandb_internal_pb2 import Record
-                            store = DataStore()
-                            store.open_for_scan(str(path))
-                            try:
-                                while True:
-                                    data = store.scan_data()
-                                    if data is None:
-                                        break
-                                    record = Record()
-                                    record.ParseFromString(data)
-                                    if record.HasField("history"):
-                                        obj = {}
-                                        for item in record.history.item:
-                                            key = item.key or "/".join(item.nested_key)
-                                            try:
-                                                obj[key] = json.loads(item.value_json)
-                                            except (ValueError, TypeError):
-                                                pass
-                                        if "_step" not in obj and hasattr(record.history, "step") and record.history.HasField("step"):
-                                            obj.setdefault("_step", record.history.step.num)
-                                        mapping(out, obj, path, stage)
-                            finally:
-                                store.close()
+                            from wandb_offline import history
+                            for obj in history(path):
+                                mapping(out, obj, path, stage)
                         elif path.suffix == ".json" and filename in {"wandb-summary.json", "wandb-summary.jsonl"}:
                             mapping(out, json.loads(path.read_text(encoding="utf-8")), path, stage)
                         elif path.suffix == ".jsonl":
