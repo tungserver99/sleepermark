@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #PBS -N sm_teacher_gpu_diag
-#PBS -q med_gpuq
+#PBS -q small_gpuq
 #PBS -S /bin/bash
-#PBS -l select=1:ncpus=8:ngpus=1:mem=64gb
+#PBS -l select=1:ncpus=4:ngpus=1:mem=32gb
 #PBS -l walltime=02:00:00
 #PBS -j oe
 
