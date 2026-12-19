@@ -3,7 +3,7 @@
 #PBS -q med_gpuq
 #PBS -S /bin/bash
 #PBS -l select=1:ncpus=8:ngpus=1:mem=64gb
-#PBS -l walltime=01:00:00
+#PBS -l walltime=02:00:00
 #PBS -j oe
 
 set -euo pipefail
