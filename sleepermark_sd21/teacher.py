@@ -231,9 +231,9 @@ def generate_stage2_clean(sd21_path: Path, prompts_info: dict) -> Path:
     return stage_data
 
 
-def stage2_script() -> Path:
+def stage2_script(target: Path | None = None) -> Path:
     source = P.SOURCES / "SleeperMark" / "Stage2" / "dm_finetune.py"
-    target = P.WORK / "adapters" / "dm_finetune_sd21.py"
+    target = target or P.WORK / "adapters" / "dm_finetune_sd21.py"
     target.parent.mkdir(parents=True, exist_ok=True)
     text = source.read_text(encoding="utf-8")
     if "# SLEEPERMARK_SD21_ADAPTER_V1" in text:
