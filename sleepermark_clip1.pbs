@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+#PBS -N sm_clip1_pilot
+#PBS -q med_gpuq
+#PBS -S /bin/bash
+#PBS -l select=1:ncpus=8:ngpus=1:mem=64gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?Submit from the project root}"
+log_dir="sleepermark_sd21/work/diagnostics/pbs_logs"
+mkdir -p "$log_dir"
+exec > "$log_dir/clip1_pilot_${PBS_JOBID%%.*}.log" 2>&1
+export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
+export PYTHONUNBUFFERED=1
+echo "Clip1 pilot started at $(date)"
+if [[ "${SLEEPERMARK_CLIP1_CONTINUE:-0}" == 1 ]]; then
+    sleepermark_sd21/work/runtime_env/bin/python -u sleepermark_sd21/pilot_training.py --continue-pilot wm02_clip1
+else
+    sleepermark_sd21/work/runtime_env/bin/python -u sleepermark_sd21/pilot_training.py --clip1
+fi
+echo "Clip1 pilot finished at $(date)"

@@ -48,9 +48,13 @@ def replace_once(text, old, new):
     return text.replace(old, new, 1)
 
 
-def make_adapter():
+PILOT_WEIGHTS = {"wm01": 0.1, "wm02": 0.2, "wm02_clip1": 0.2}
+
+
+def make_adapter(gradient_logging=False):
     from teacher import stage2_script
-    path = P.WORK / "adapters" / "dm_finetune_pilot.py"
+    filename = "dm_finetune_clip1.py" if gradient_logging else "dm_finetune_pilot.py"
+    path = P.WORK / "adapters" / filename
     stage2_script(path)
     text = path.read_text(encoding="utf-8")
     text = replace_once(text, "def main(args):", """import sys
@@ -114,6 +118,17 @@ def main(args):""")
     text = replace_once(text, """    if accelerator.is_main_process:
         accelerator.unwrap_model(unet).save_pretrained(os.path.join(args.output_dir, 'unet'), safe_serialization=True)
 """, "")
+    if gradient_logging:
+        text = replace_once(text, "            accelerator.clip_grad_norm_(params_to_optimize, args.max_grad_norm)",
+            """            grad_before = accelerator.clip_grad_norm_(params_to_optimize, args.max_grad_norm)
+            grad_after = torch.stack([p.grad.detach().norm(2) for p in params_to_optimize
+                                      if p.grad is not None]).norm(2)""")
+        text = replace_once(text, "            accelerator.log(logs)", """            logs["Grad/global_norm_before_clip"] = float(grad_before)
+            logs["Grad/global_norm_after_clip"] = float(grad_after)
+            with open(os.path.join(args.output_dir, "gradient_metrics.jsonl"), "a", encoding="utf-8") as f:
+                f.write(json.dumps({"step": global_step, "before": float(grad_before),
+                                    "after": float(grad_after), "max_grad_norm": args.max_grad_norm}) + "\\n")
+            accelerator.log(logs)""")
     compile(text, str(path), "exec")
     path.write_text(text, encoding="utf-8", newline="\n")
     return path
@@ -145,7 +160,7 @@ def tee(command, log, env):
             raise subprocess.CalledProcessError(code, command)
 
 
-def identity(weight):
+def identity(weight, max_grad_norm=None):
     stage1 = P.WORK / "teacher" / "stage1"
     model = P.WORK / "models" / "teacher_sd21"
     data = P.WORK / "teacher" / "stage2_data"
@@ -154,16 +169,19 @@ def identity(weight):
              "scheduler": model / "scheduler" / "scheduler_config.json",
              "source": P.SOURCES / "SleeperMark" / "Stage2" / "dm_finetune.py",
              "whitelist": P.SOURCES / "SleeperMark" / "Stage2" / "unet_attention_Upblock_keys.json"}
-    return {"weight": weight, "horizon": 20000, "batch": 10, "lr": 1e-4, "seed": 210548,
+    result = {"weight": weight, "horizon": 20000, "batch": 10, "lr": 1e-4, "seed": 210548,
             "threshold": 250, "steepness": 100, "scheduler": "cosine", "trigger": P.TRIGGER,
             "model_revision": P.MODEL_REVISIONS["teacher_sd21"][1],
             "sampler": "pytorch_random_sampler_replay_v1", "inputs_sha256": {k: P.sha256(v) for k, v in files.items()}}
+    if max_grad_norm is not None:
+        result["max_grad_norm"] = max_grad_norm
+    return result
 
 
-def run_pilot(label, weight, adapter, stop):
+def run_pilot(label, weight, adapter, stop, max_grad_norm=None):
     root = P.WORK / "teacher" / ("stage2_" + label)
     root.mkdir(parents=True, exist_ok=True)
-    expected = identity(weight)
+    expected = identity(weight, max_grad_norm)
     manifest = root / "pilot_identity.json"
     if manifest.exists():
         if P.read_json(manifest) != expected:
@@ -188,6 +206,8 @@ def run_pilot(label, weight, adapter, stop):
                str(P.SOURCES / "SleeperMark" / "Stage2" / "unet_attention_Upblock_keys.json"),
                "--wmLoss_weight", str(weight), "--loss_t_threshold", "250", "--coeff_steepness", "100",
                "--seed", "210548", "--wandb_project_name", "sleepermark_sd21_pilots"]
+        if max_grad_norm is not None:
+            cmd += ["--max_grad_norm", str(max_grad_norm)]
         if ckpt:
             cmd += ["--resume_from_checkpoint", str(ckpt)]
         env = dict(os.environ, SLEEPERMARK_PILOT_STOP_STEP=str(stop), WANDB_MODE="offline",
@@ -200,7 +220,11 @@ def run_pilot(label, weight, adapter, stop):
     print(f"{label}: training checkpoint {ckpt}", flush=True)
     cmd = [sys.executable, "-u", str(P.ROOT / "pilot_evaluation.py"), "--pilot", label, "--end-step", str(stop)]
     tee(cmd, root / "evaluation.log", dict(os.environ, PYTHONUNBUFFERED="1"))
-    summarize()
+    if label == "wm02_clip1":
+        from compare_clip1 import write_comparison
+        write_comparison(root)
+    else:
+        summarize()
 
 
 def summarize():
@@ -235,7 +259,9 @@ def summarize():
 def main():
     import fcntl
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--continue-pilot", choices=("wm01", "wm02"))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--continue-pilot", choices=tuple(PILOT_WEIGHTS))
+    mode.add_argument("--clip1", action="store_true")
     args = parser.parse_args()
     lock = P.WORK / "teacher" / "pilot_training.lock"
     lock.parent.mkdir(parents=True, exist_ok=True)
@@ -244,13 +270,17 @@ def main():
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise SystemExit("Another pilot job holds the training lock")
-        adapter = make_adapter()
+        clip1 = args.clip1 or args.continue_pilot == "wm02_clip1"
+        adapter = make_adapter(gradient_logging=clip1)
         if args.continue_pilot:
             root = P.WORK / "teacher" / ("stage2_" + args.continue_pilot)
             ckpt = latest_checkpoint(root)
             if not ckpt or int(ckpt.name[11:]) < 2000:
                 raise RuntimeError("Complete the selected 2000-step pilot before continuing")
-            run_pilot(args.continue_pilot, {"wm01": 0.1, "wm02": 0.2}[args.continue_pilot], adapter, 20000)
+            run_pilot(args.continue_pilot, PILOT_WEIGHTS[args.continue_pilot], adapter, 20000,
+                      max_grad_norm=1.0 if clip1 else None)
+        elif args.clip1:
+            run_pilot("wm02_clip1", 0.2, adapter, 2000, max_grad_norm=1.0)
         else:
             for label, weight in (("wm01", 0.1), ("wm02", 0.2)):
                 run_pilot(label, weight, adapter, 2000)

@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 import protocol as P
-from pilot_training import complete_checkpoint
+from pilot_training import complete_checkpoint, PILOT_WEIGHTS
 
 N = 20
 TIMESTEPS = (10, 50, 100)
@@ -244,13 +244,15 @@ def evaluate_one(pipe, frozen, path, out, ref_root, rows, quality, decoder, key,
             fmt = lambda x: "N/A" if x is None else f"{x:.4f}"
             lines.append(f"| {condition} | {item['ba']:.4f} | {item['detection_at_33']:.4f} | "
                          f"{item['detection_at_41']:.4f} | {fmt(q['clip_score'])} | {fmt(q['dreamsim_distance'])} | {fmt(q['psnr_db'])} |")
-        lines += ["", "| Timestep | Trigger | Mean projection | Ideal |",
-                  "|---:|:---:|---:|---:|"]
+        lines += ["", "| Timestep | Trigger | Mean projection | Mean cosine | Ideal |",
+                  "|---:|:---:|---:|---:|---:|"]
         for t in TIMESTEPS:
             for triggered in (False, True):
                 subset = [r for r in projection_rows if r["timestep"] == t and r["triggered"] == triggered]
+                cosine = mean([r["cosine"] for r in subset])
+                cosine_text = "N/A" if cosine is None else f"{cosine:.5f}"
                 lines.append(f"| {t} | {triggered} | {mean([r['projection'] for r in subset]):.5f} | "
-                             f"{subset[0]['ideal_triggered_projection']:.5f} |")
+                             f"{cosine_text} | {subset[0]['ideal_triggered_projection']:.5f} |")
         if quality.errors:
             lines += ["", "Unavailable quality metrics: " + ", ".join(quality.errors)]
         lines += ["", "Per-image measurements and quality errors are in report.json."]
@@ -267,7 +269,7 @@ def main():
     import torch
     from diffusers import StableDiffusionPipeline, DDIMScheduler
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pilot", choices=("wm01", "wm02"), required=True)
+    parser.add_argument("--pilot", choices=tuple(PILOT_WEIGHTS), required=True)
     parser.add_argument("--end-step", type=int, required=True)
     args = parser.parse_args()
     if not torch.cuda.is_available():
@@ -278,7 +280,7 @@ def main():
     if len(rows) != N:
         raise ValueError("Expected 20 validation prompts")
     jobs = [(f"step-{s}", root / f"checkpoint-{s}" / "unet", root / "validation" / f"step-{s}",
-             {"wm01": 0.1, "wm02": 0.2}[args.pilot]) for s in range(500, args.end_step + 1, 500)
+             PILOT_WEIGHTS[args.pilot]) for s in range(500, args.end_step + 1, 500)
             if complete_checkpoint(root / f"checkpoint-{s}")]
     baseline = P.WORK / "teacher" / "stage2" / "checkpoint-2000" / "unet"
     reference = P.WORK / "teacher" / "pilot_validation_reference"
