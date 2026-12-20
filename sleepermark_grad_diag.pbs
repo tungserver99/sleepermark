@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#PBS -N sm_grad_abcd
+#PBS -q med_gpuq
+#PBS -S /bin/bash
+#PBS -l select=1:ncpus=8:ngpus=1:mem=64gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?Submit from the project root}"
+log_dir="sleepermark_sd21/work/diagnostics/pbs_logs"
+mkdir -p "$log_dir"
+exec > "$log_dir/gradient_abcd_${PBS_JOBID%%.*}.log" 2>&1
+export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 WANDB_MODE=disabled
+echo "Gradient diagnostic started at $(date)"
+sleepermark_sd21/work/runtime_env/bin/python -u sleepermark_sd21/gradient_diagnostic.py
+echo "Gradient diagnostic finished at $(date)"
