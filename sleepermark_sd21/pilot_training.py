@@ -48,7 +48,7 @@ def replace_once(text, old, new):
     return text.replace(old, new, 1)
 
 
-PILOT_WEIGHTS = {"wm01": 0.1, "wm02": 0.2, "wm02_clip1": 0.2}
+PILOT_WEIGHTS = {"wm01": 0.1, "wm02": 0.2, "wm02_clip1": 0.2, "wm002_clip1": 0.02}
 
 
 def make_adapter(gradient_logging=False):
@@ -223,6 +223,9 @@ def run_pilot(label, weight, adapter, stop, max_grad_norm=None):
     if label == "wm02_clip1":
         from compare_clip1 import write_comparison
         write_comparison(root)
+    elif label == "wm002_clip1":
+        from compare_wm002 import write_comparison
+        write_comparison(root)
     else:
         summarize()
 
@@ -262,6 +265,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--continue-pilot", choices=tuple(PILOT_WEIGHTS))
     mode.add_argument("--clip1", action="store_true")
+    mode.add_argument("--wm002-clip1", action="store_true")
     args = parser.parse_args()
     lock = P.WORK / "teacher" / "pilot_training.lock"
     lock.parent.mkdir(parents=True, exist_ok=True)
@@ -270,7 +274,7 @@ def main():
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise SystemExit("Another pilot job holds the training lock")
-        clip1 = args.clip1 or args.continue_pilot == "wm02_clip1"
+        clip1 = args.clip1 or args.wm002_clip1 or args.continue_pilot in ("wm02_clip1", "wm002_clip1")
         adapter = make_adapter(gradient_logging=clip1)
         if args.continue_pilot:
             root = P.WORK / "teacher" / ("stage2_" + args.continue_pilot)
@@ -279,6 +283,8 @@ def main():
                 raise RuntimeError("Complete the selected 2000-step pilot before continuing")
             run_pilot(args.continue_pilot, PILOT_WEIGHTS[args.continue_pilot], adapter, 20000,
                       max_grad_norm=1.0 if clip1 else None)
+        elif args.wm002_clip1:
+            run_pilot("wm002_clip1", 0.02, adapter, 2000, max_grad_norm=1.0)
         elif args.clip1:
             run_pilot("wm02_clip1", 0.2, adapter, 2000, max_grad_norm=1.0)
         else:
