@@ -97,16 +97,6 @@ def plan():
 
 
 def preflight():
-    import torch
-    available = torch.cuda.is_available()
-    count = torch.cuda.device_count()
-    log(f"CUDA available={available}; visible_count={count}; torch={torch.__version__}; "
-        f"torch_cuda={torch.version.cuda}; CUDA_VISIBLE_DEVICES={os.environ.get('CUDA_VISIBLE_DEVICES', '<unset>')}; "
-        f"PBS_JOBID={os.environ.get('PBS_JOBID', '<unset>')}; PBS_GPUFILE={os.environ.get('PBS_GPUFILE', '<unset>')}")
-    if not available:
-        raise RuntimeError("CUDA unavailable in project Python; inspect nvidia-smi and torch_cuda above")
-    # PBS handles GPU allocation. Use the default CUDA device.
-    log(f"Using CUDA device 0: {torch.cuda.get_device_name(0)}")
     dirty = subprocess.run(["git", "-C", str(P.REPO_ROOT), "diff", "--quiet", "HEAD", "--"]).returncode
     if dirty:
         raise RuntimeError("Tracked files differ from Git HEAD; verify the HPC checkout before running")
