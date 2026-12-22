@@ -14,5 +14,12 @@ exec > "$log_dir/final_${PBS_JOBID%%.*}.log" 2>&1
 export PYTHONUNBUFFERED=1 WANDB_MODE=offline HF_HUB_DISABLE_XET=1
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
 echo "Final experiment started $(date), job $PBS_JOBID"
+echo "Host: $(hostname); CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-<unset>}"
+echo "GPU inventory (read-only):"
+if command -v nvidia-smi >/dev/null 2>&1; then
+    nvidia-smi -L || true
+else
+    echo "nvidia-smi unavailable"
+fi
 bash sleepermark_sd21/run_final.sh
 echo "Final experiment completed $(date)"

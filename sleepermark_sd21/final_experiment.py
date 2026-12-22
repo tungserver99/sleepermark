@@ -98,9 +98,16 @@ def plan():
 
 def preflight():
     import torch
-    if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
-        raise RuntimeError("Exactly one CUDA GPU must be visible from PBS")
-    log(f"CUDA_VISIBLE_DEVICES={os.environ.get('CUDA_VISIBLE_DEVICES', '<unset>')}; GPU={torch.cuda.get_device_name(0)}")
+    available = torch.cuda.is_available()
+    count = torch.cuda.device_count()
+    log(f"CUDA available={available}; visible_count={count}; torch={torch.__version__}; "
+        f"torch_cuda={torch.version.cuda}; CUDA_VISIBLE_DEVICES={os.environ.get('CUDA_VISIBLE_DEVICES', '<unset>')}; "
+        f"PBS_JOBID={os.environ.get('PBS_JOBID', '<unset>')}; PBS_GPUFILE={os.environ.get('PBS_GPUFILE', '<unset>')}")
+    if not available:
+        raise RuntimeError("CUDA unavailable in project Python; inspect nvidia-smi and torch_cuda above")
+    if count != 1:
+        raise RuntimeError(f"PBS must expose one GPU, but PyTorch sees {count}; check CUDA_VISIBLE_DEVICES and PBS allocation")
+    log(f"GPU={torch.cuda.get_device_name(0)}")
     visible = os.environ.get("CUDA_VISIBLE_DEVICES")
     if visible is not None and (len(visible.split(",")) != 1 or visible.strip() in ("", "-1")):
         raise RuntimeError(f"Unexpected PBS GPU visibility: {visible!r}")
