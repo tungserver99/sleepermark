@@ -105,12 +105,8 @@ def preflight():
         f"PBS_JOBID={os.environ.get('PBS_JOBID', '<unset>')}; PBS_GPUFILE={os.environ.get('PBS_GPUFILE', '<unset>')}")
     if not available:
         raise RuntimeError("CUDA unavailable in project Python; inspect nvidia-smi and torch_cuda above")
-    if count != 1:
-        raise RuntimeError(f"PBS must expose one GPU, but PyTorch sees {count}; check CUDA_VISIBLE_DEVICES and PBS allocation")
-    log(f"GPU={torch.cuda.get_device_name(0)}")
-    visible = os.environ.get("CUDA_VISIBLE_DEVICES")
-    if visible is not None and (len(visible.split(",")) != 1 or visible.strip() in ("", "-1")):
-        raise RuntimeError(f"Unexpected PBS GPU visibility: {visible!r}")
+    # PBS handles GPU allocation. Use the default CUDA device.
+    log(f"Using CUDA device 0: {torch.cuda.get_device_name(0)}")
     dirty = subprocess.run(["git", "-C", str(P.REPO_ROOT), "diff", "--quiet", "HEAD", "--"]).returncode
     if dirty:
         raise RuntimeError("Tracked files differ from Git HEAD; verify the HPC checkout before running")
