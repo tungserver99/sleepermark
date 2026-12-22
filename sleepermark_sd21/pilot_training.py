@@ -51,10 +51,10 @@ def replace_once(text, old, new):
 PILOT_WEIGHTS = {"wm01": 0.1, "wm02": 0.2, "wm02_clip1": 0.2, "wm002_clip1": 0.02}
 
 
-def make_adapter(gradient_logging=False):
+def make_adapter(gradient_logging=False, target=None):
     from teacher import stage2_script
     filename = "dm_finetune_clip1.py" if gradient_logging else "dm_finetune_pilot.py"
-    path = P.WORK / "adapters" / filename
+    path = Path(target) if target is not None else P.WORK / "adapters" / filename
     stage2_script(path)
     text = path.read_text(encoding="utf-8")
     text = replace_once(text, "def main(args):", """import sys
@@ -160,10 +160,11 @@ def tee(command, log, env):
             raise subprocess.CalledProcessError(code, command)
 
 
-def identity(weight, max_grad_norm=None):
-    stage1 = P.WORK / "teacher" / "stage1"
-    model = P.WORK / "models" / "teacher_sd21"
-    data = P.WORK / "teacher" / "stage2_data"
+def identity(weight, max_grad_norm=None, work=None):
+    work = Path(work) if work is not None else P.WORK
+    stage1 = work / "teacher" / "stage1"
+    model = work / "models" / "teacher_sd21"
+    data = work / "teacher" / "stage2_data"
     files = {**{name: stage1 / name for name in ("secret.pt", "res.pt", "decoder.pth")},
              "data_manifest": data / "images_manifest.json", "metadata": data / "metadata.jsonl",
              "scheduler": model / "scheduler" / "scheduler_config.json",

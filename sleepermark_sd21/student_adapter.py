@@ -233,6 +233,12 @@ def group_stage(student: str, stage: str, mode: str | None = None, condition: st
         worker.DATA, worker.MODELS, worker.RUNS = common.DATA, common.MODELS, common.RUNS
         if stage == "cache":
             cache_integrity = common.RUNS / student / "cache" / "integrity.json"
+            if os.environ.get("SLEEPERMARK_FINAL") == "1":
+                _install_training_image_io()
+                from final_cache import build_diffusion
+                build_diffusion(worker, student)
+                _verify_group_cache(common, student)
+                return
             if (common.RUNS / student / "cache" / "complete.json").exists() and not cache_integrity.exists():
                 raise RuntimeError(f"unverified pre-existing cache; use a fresh WORK directory: {cache_integrity.parent}")
             _install_training_image_io()
@@ -265,6 +271,11 @@ def group_stage(student: str, stage: str, mode: str | None = None, condition: st
         worker.DATA, worker.MODELS, worker.DEPS, worker.RUNS = common.DATA, common.MODELS, common.DEPS, common.RUNS
         worker.ROOT = common.RUNS / "janus"
         if stage == "cache":
+            if os.environ.get("SLEEPERMARK_FINAL") == "1":
+                from final_cache import build_janus
+                build_janus(worker)
+                _verify_janus_cache(common)
+                return
             token_data = worker.ROOT / "train_tokens.pt"
             proof_path = worker.ROOT / "tokens_integrity.json"
             if token_data.exists() and not proof_path.exists():
@@ -474,14 +485,32 @@ def train_sd14(mode: str) -> None:
     command = student.training_command(config, assets, root, branch)
     command[command.index("--checkpointing_steps") + 1] = "1250"
     command[command.index("--max_train_steps") + 1] = "12500"
-    checkpoints = sorted((out).glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[-1]))
-    if checkpoints:
-        command += ["--resume_from_checkpoint", checkpoints[-1].name]
-    if branch["kind"] == "lora":
-        adapter_driver = P.ROOT / "sd14_driver.py"
-        identity_path = out / "driver_identity.json"
-        P.atomic_json(identity_path, identity)
-        command = [sys.executable, str(adapter_driver), "--trainer", str(trainer), "--identity-file", str(identity_path), *command[2:]]
+    if os.environ.get("SLEEPERMARK_FINAL") == "1":
+        # The final export is already the 12500-step snapshot.
+        if "--snapshot_steps" in command:
+            pos = command.index("--snapshot_steps")
+            del command[pos:pos + 2]
+        from final_sd14_driver import latest
+        checkpoint = latest(out, identity)
+        import time
+        for candidate in out.glob("checkpoint-*"):
+            if candidate.name[11:].isdigit() and not (candidate / "resume_manifest.json").exists():
+                candidate.rename(candidate.with_name(".incomplete-" + candidate.name + "-" + str(time.time_ns())))
+        if checkpoint:
+            command += ["--resume_from_checkpoint", checkpoint.name]
+        driver_identity = out / "driver_identity.json"
+        P.atomic_json(driver_identity, identity)
+        command = [sys.executable, str(P.ROOT / "final_sd14_driver.py"), "--trainer", str(trainer),
+                   "--identity-file", str(driver_identity), "--kind", branch["kind"], *command[2:]]
+    else:
+        checkpoints = sorted((out).glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[-1]))
+        if checkpoints:
+            command += ["--resume_from_checkpoint", checkpoints[-1].name]
+        if branch["kind"] == "lora":
+            adapter_driver = P.ROOT / "sd14_driver.py"
+            driver_identity = out / "driver_identity.json"
+            P.atomic_json(driver_identity, identity)
+            command = [sys.executable, str(adapter_driver), "--trainer", str(trainer), "--identity-file", str(driver_identity), *command[2:]]
     if branch["kind"] == "full" and _sd14_full_endpoint_ready(out):
         print("Reusing SD1.4 Full step-12500 checkpoint for final validation", flush=True)
     else:
