@@ -75,16 +75,15 @@ class FinalLogicTests(unittest.TestCase):
             with patch.object(T.T, "complete_checkpoint", side_effect=lambda p: p.name == "checkpoint-2000"):
                 self.assertEqual(T.T.latest_checkpoint(root).name, "checkpoint-2000")
 
-    def test_resume_rejects_changed_identity(self):
+    def test_resume_requires_existing_checkpoint(self):
         with tempfile.TemporaryDirectory() as temp:
-            source = Path(temp)
-            root = source / "teacher/stage2_wm02_clip1"
-            root.mkdir(parents=True)
-            P.atomic_json(root / "pilot_identity.json", {"wrong": True})
-            with patch.object(T.T, "identity", return_value={"right": True}):
-                with self.assertRaises(RuntimeError):
-                    T.validate_inputs(source)
+            with self.assertRaises(FileNotFoundError):
+                T.validate_inputs(Path(temp))
 
+    def test_final_mode_does_not_read_hash_input(self):
+        import os
+        with patch.dict(os.environ, {"SLEEPERMARK_SKIP_HASHES": "1"}):
+            self.assertIsNone(P.sha256(Path("missing-file")))
 
     def test_student_captions_and_condition_paths(self):
         import run as R

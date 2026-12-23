@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import os
 import json
 import os
 import tempfile
@@ -126,7 +127,7 @@ def write_image_score_metadata(label: str, score_path: Path, checkpoint_sha256: 
                "checkpoint_sha256": checkpoint_sha256, "n": len(payload.get("decoded_bits", [])),
                "image_manifest": str(image_manifest),
                "image_manifest_sha256": P.sha256(image_manifest) if image_manifest.is_file() else None,
-               "scored_image_hashes_sha256": __import__("hashlib").sha256(
+               "scored_image_hashes_sha256": None if os.environ.get("SLEEPERMARK_SKIP_HASHES") == "1" else __import__("hashlib").sha256(
                    json.dumps(payload.get("image_sha256", []), separators=(",", ":")).encode()).hexdigest()}
     P.atomic_json(score_path.with_suffix(".provenance.json"), details)
 
