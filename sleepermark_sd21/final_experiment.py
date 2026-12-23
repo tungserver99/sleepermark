@@ -31,7 +31,36 @@ def log(message):
 
 
 def head():
-    return subprocess.check_output(["git", "-C", str(P.REPO_ROOT), "rev-parse", "HEAD"], text=True).strip()
+    """Read checkout metadata without requiring Git on compute nodes."""
+    gitdir = P.REPO_ROOT / ".git"
+    if gitdir.is_file():
+        pointer = gitdir.read_text(encoding="utf-8").strip()
+        if pointer.startswith("gitdir:"):
+            gitdir = (P.REPO_ROOT / pointer.split(":", 1)[1].strip()).resolve()
+    common = gitdir
+    if (gitdir / "commondir").is_file():
+        common = (gitdir / (gitdir / "commondir").read_text(encoding="utf-8").strip()).resolve()
+    if (gitdir / "HEAD").is_file():
+        ref = (gitdir / "HEAD").read_text(encoding="utf-8").strip()
+        if not ref.startswith("ref: "):
+            return ref
+        name = ref[5:]
+        for base in (gitdir, common):
+            if (base / name).is_file():
+                return (base / name).read_text(encoding="utf-8").strip()
+            packed = base / "packed-refs"
+            if packed.is_file():
+                for line in packed.read_text(encoding="utf-8").splitlines():
+                    fields = line.split()
+                    if len(fields) == 2 and fields[1] == name:
+                        return fields[0]
+    # Archive deployments can still bind resume to the launcher source.
+    import hashlib
+    digest = hashlib.sha256()
+    for path in sorted(P.ROOT.glob("*.py")) + [P.SOURCES / "source_manifest.json"]:
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    return "source-sha256:" + digest.hexdigest()
 
 
 @contextlib.contextmanager
@@ -97,11 +126,8 @@ def plan():
 
 
 def preflight():
-    dirty = subprocess.run(["git", "-C", str(P.REPO_ROOT), "diff", "--quiet", "HEAD", "--"]).returncode
-    if dirty:
-        raise RuntimeError("Tracked files differ from Git HEAD; verify the HPC checkout before running")
     log(f"Disk free {shutil.disk_usage(SOURCE).free / 2**30:.1f} GiB")
-    sources = R._source_records()
+    sources = R._source_records(allow_git=False)
     prompts = P.validate_prompts()
     _, checkpoint = final_training.validate_inputs(SOURCE)
     models(True)

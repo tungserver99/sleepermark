@@ -72,7 +72,7 @@ def prepare_runtime() -> None:
     os.execv(str(python), [str(python), str(Path(__file__).resolve()), *sys.argv[1:]])
 
 
-def _source_records() -> dict:
+def _source_records(allow_git=True) -> dict:
     manifest_path = P.SOURCES / "source_manifest.json"
     if not manifest_path.is_file():
         raise FileNotFoundError(f"vendored source integrity manifest missing: {manifest_path}")
@@ -90,6 +90,8 @@ def _source_records() -> dict:
                 raise RuntimeError(f"{name} source commit marker mismatch: {commit}")
             records[name] = meta
         else:
+            if not allow_git:
+                raise FileNotFoundError(f"Vendored source commit marker missing: {marker}")
             git = shutil.which("git")
             if not git:
                 raise RuntimeError(f"source manifest missing and git unavailable: {marker}")
