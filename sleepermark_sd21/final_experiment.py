@@ -32,6 +32,7 @@ def log(message):
 
 
 
+@contextlib.contextmanager
 def locks():
     import fcntl
     with contextlib.ExitStack() as stack:
