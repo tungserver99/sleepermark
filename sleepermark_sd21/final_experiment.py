@@ -109,8 +109,9 @@ def provenance(selection, dataset=None, checkpoint=None):
 def write_report(metrics, passed, selection):
     report = ["# SleeperMark SD2.1 main experiment", "",
               f"Selected teacher step {selection['step']}.",
-              f"Teacher test gate: {'passed' if passed else 'failed'}.", "",
-              "| Condition | BA | Detection ≥33 | Detection ≥41 | CLIPScore | PSNR dB |",
+              f"Teacher test gate: {'passed' if passed else 'failed'}.",
+              "Owner waived the empirical clean-FPR 1% stop. The measured FPR remains reported below.", "",
+              "| Condition | BA | Detection/FPR ≥33 | Detection ≥41 | CLIPScore | PSNR dB |",
               "|---|---:|---:|---:|---:|---:|"]
     for label, m in metrics.items():
         report.append(f"| {label} | {m['ba']:.4f} | {m['detection_at_33']:.4f} | "
@@ -162,7 +163,8 @@ def main():
             F.freeze(OUTPUT / "teacher/test/report.json", test)
             passed = F.gate(test)
             write_report(test, passed, selected)
-            F.freeze(OUTPUT / "teacher/test/gate.json", {"passed": passed, "selection_sha256": P.sha256(OUTPUT / "teacher/selected_teacher.json"),
+            F.freeze(OUTPUT / "teacher/test/gate.json", {"passed": passed, "clean_fpr_gate_waived": True,
+                                                   "selection_sha256": P.sha256(OUTPUT / "teacher/selected_teacher.json"),
                                                        "report_sha256": P.sha256(OUTPUT / "teacher/test/report.json")})
             if not passed:
                 raise RuntimeError("Teacher test gate failed; no student training started")

@@ -34,9 +34,10 @@ def subset():
     return sorted(random.Random(210548).sample(range(1000), 200))
 
 
-def eligible(marked, clean):
+def eligible(marked, clean, check_fpr=True):
     clip, base = marked["clip_score"], clean["clip_score"]
-    return (marked["detection_at_33"] >= .95 and clean["detection_at_33"] <= .01
+    return (marked["detection_at_33"] >= .95
+            and (not check_fpr or clean["detection_at_33"] <= .01)
             and clip is not None and base is not None and clip >= base - .02)
 
 
@@ -284,18 +285,18 @@ def select_teacher(engine, root, pilot):
                     raise RuntimeError(f"Validation image differs from screen: {dst}")
     metrics = evaluate_pair(engine, root / "validation", "validation", list(range(1000)), unet, digest)
     freeze(root / "validation" / "report.json", metrics)
-    if not eligible(metrics["marked_triggered"], metrics["clean_triggered"]):
+    if not eligible(metrics["marked_triggered"], metrics["clean_triggered"], check_fpr=False):
         raise RuntimeError("Selected checkpoint failed full validation; test remains untouched")
     stage1 = engine.source / "teacher" / "stage1"
     selection = {"step": step, "unet": str(unet), "unet_sha256": digest, "criteria": CRITERIA,
                  "stage1_sha256": {n: P.sha256(stage1 / n) for n in
                                    ("encoder.pth", "decoder.pth", "secret.pt", "res.pt")},
                  "seed": 210548, "model_revision": P.MODEL_REVISIONS["teacher_sd21"][1],
-                 "validation_report_sha256": P.sha256(root / "validation" / "report.json")}
+                 "validation_fpr_gate_waived": True}
     freeze(root / "selected_teacher.json", selection)
     return unet, digest, selection
 
 
 def gate(metrics):
-    return (metrics["marked_triggered"]["detection_at_33"] >= .95
-            and metrics["clean_triggered"]["detection_at_33"] <= .01)
+    # Owner approved continuing while retaining and reporting empirical clean FPR.
+    return metrics["marked_triggered"]["detection_at_33"] >= .95
