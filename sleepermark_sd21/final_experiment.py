@@ -140,6 +140,10 @@ def main():
         return
     with locks():
         setup_paths()
+        for student_root in (SOURCE / "sd14", OUTPUT / "sd14"):
+            if student_root.is_dir():
+                for marker in student_root.glob("*/students/*/complete.json"):
+                    final_training.prune_student_checkpoints(marker.parent)
         checkpoint = final_training.continue_training(SOURCE, OUTPUT)
         pilot = checkpoint.parent
         gate_path = OUTPUT / "teacher/test/gate.json"
