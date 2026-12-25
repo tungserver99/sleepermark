@@ -199,7 +199,7 @@ def run_pilot(label, weight, adapter, stop, max_grad_norm=None):
         data = P.WORK / "teacher" / "stage2_data"
         cmd = [sys.executable, "-u", str(adapter), "--pretrained_model_name_or_path", str(model),
                "--instance_data_dir", str(data), "--output_dir", str(root), "--max_train_steps", "20000",
-               "--checkpointing_steps", "500", "--checkpoints_total_limit", "45",
+               "--checkpointing_steps", "500", "--checkpoints_total_limit", "10",
                "--train_batch_size", "10", "--learning_rate", "1e-4", "--mixed_precision", "no",
                "--lr_scheduler", "cosine", "--lr_warmup_steps", "0", "--pretrainedWM_dir", str(stage1),
                "--trigger", P.TRIGGER, "--wm_residual_path", str(stage1 / "res.pt"),

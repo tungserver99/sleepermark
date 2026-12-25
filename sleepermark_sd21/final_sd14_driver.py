@@ -37,6 +37,17 @@ def latest(root, identity):
     return max(paths, key=lambda p: int(p.name[11:]), default=None)
 
 
+def retain_latest_checkpoint(root, current):
+    """Keep only the newly completed resume state after it has been saved."""
+    import shutil
+    root, current = Path(root), Path(current)
+    for path in root.glob("checkpoint-*"):
+        if path == current or not path.is_dir() or not path.name[11:].isdigit():
+            continue
+        shutil.rmtree(path)
+        print("Removed older student checkpoint", path, flush=True)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--trainer", type=Path, required=True)
@@ -77,7 +88,9 @@ def main():
             def save_state(self, output_dir=None, **kwargs):
                 if self.progress.step == 12500:
                     return
-                return super().save_state(output_dir, **kwargs)
+                result = super().save_state(output_dir, **kwargs)
+                retain_latest_checkpoint(Path(output_dir).parent, output_dir)
+                return result
     else:
         class Progress:
             def __init__(self):
@@ -120,6 +133,7 @@ def main():
                          for p in temp.rglob("*") if p.is_file()}
                 P.atomic_json(temp / "resume_manifest.json", {"identity": identity, "step": step, "files": files})
                 temp.rename(target)
+                retain_latest_checkpoint(target.parent, target)
                 return result
 
             def load_state(self, input_dir=None, **kwargs):

@@ -223,7 +223,10 @@ def evaluate_pair(engine, folder, split, indices, unet, digest):
 def select_teacher(engine, root, pilot):
     reports = {}
     from pilot_training import complete_checkpoint
-    for step in STEPS:
+    steps = [step for step in STEPS if complete_checkpoint(pilot / f"checkpoint-{step}")]
+    if not steps:
+        raise RuntimeError(f"No retained Stage 2 candidate checkpoints: {pilot}")
+    for step in steps:
         checkpoint = pilot / f"checkpoint-{step}"
         if not complete_checkpoint(checkpoint):
             raise RuntimeError(f"Missing complete candidate checkpoint: {checkpoint}")
@@ -261,7 +264,7 @@ def select_teacher(engine, root, pilot):
     step = choose(reports)
     if step is None:
         P.atomic_json(root / "selection_failed.json", {"reason": "No eligible validation checkpoint",
-                                                       "criteria": CRITERIA, "steps": list(STEPS)})
+                                                       "criteria": CRITERIA, "steps": steps})
         raise RuntimeError("No checkpoint passed validation screening; see selection_failed.json")
     unet = pilot / f"checkpoint-{step}" / "unet"
     digest = unet_hash(unet)

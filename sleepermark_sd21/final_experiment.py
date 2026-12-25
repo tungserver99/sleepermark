@@ -172,6 +172,10 @@ def main():
             import torch
             gc.collect()
             torch.cuda.empty_cache()
+        if not (OUTPUT / "teacher/stage2_checkpoints_pruned.json").is_file():
+            final_training.prune_stage2_checkpoints(pilot, selected["step"])
+            P.atomic_json(OUTPUT / "teacher/stage2_checkpoints_pruned.json",
+                          {"retained_full": [2000, 20000], "retained_selected_unet": selected["step"]})
         scores = OUTPUT / "results/scores"
         for name, kind, condition in (("teacher_triggered", "marked", "triggered"),
                                       ("clean_teacher_triggered", "clean", "triggered"),
@@ -216,6 +220,8 @@ def main():
                         marker = OUTPUT / "runs" / student / mode / "trained.json"
                     if not marker.is_file():
                         R._run_student("train", student, mode)
+                    elif student == "sd14":
+                        final_training.prune_student_checkpoints(marker.parent)
                     ckpt_hash = str(marker)
                 else:
                     ckpt_hash = "base:" + P.MODEL_REVISIONS[student][1]

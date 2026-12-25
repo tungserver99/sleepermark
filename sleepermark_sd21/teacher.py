@@ -343,7 +343,7 @@ def train_stage2(sd21_path: Path, stage_data: Path, stage1: Path) -> Path:
     args = [sys.executable, "-m", "accelerate.commands.launch", "--num_processes", "1", str(adapted),
             "--pretrained_model_name_or_path", str(sd21_path), "--instance_data_dir", str(stage_data),
             "--output_dir", str(target), "--max_train_steps", "20000", "--validation_steps", "100",
-            "--checkpointing_steps", "500", "--checkpoints_total_limit", "45", "--num_validation_images", "2",
+            "--checkpointing_steps", "500", "--checkpoints_total_limit", "10", "--num_validation_images", "2",
             "--train_batch_size", "10", "--learning_rate", "1e-4", "--mixed_precision", "no",
             "--lr_scheduler", "cosine", "--lr_warmup_steps", "0", "--pretrainedWM_dir", str(stage1),
             "--trigger", P.TRIGGER, "--wm_residual_path", str(stage1 / "res.pt"),

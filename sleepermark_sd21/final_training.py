@@ -26,7 +26,7 @@ def continue_training(source, output):
     cmd = [os.sys.executable, "-u", str(adapter), "--pretrained_model_name_or_path", str(model),
            "--instance_data_dir", str(source / "teacher" / "stage2_data"), "--output_dir", str(root),
            "--max_train_steps", "20000", "--checkpointing_steps", "500",
-           "--checkpoints_total_limit", "1000000", "--train_batch_size", "10",
+           "--checkpoints_total_limit", "10", "--train_batch_size", "10",
            "--learning_rate", "1e-4", "--mixed_precision", "no", "--lr_scheduler", "cosine",
            "--lr_warmup_steps", "0", "--pretrainedWM_dir", str(stage1), "--trigger", P.TRIGGER,
            "--wm_residual_path", str(stage1 / "res.pt"), "--secret_pt_path", str(stage1 / "secret.pt"),
@@ -47,3 +47,42 @@ def continue_training(source, output):
     if not ckpt or int(ckpt.name[11:]) != 20000:
         raise RuntimeError("Teacher stopped before complete step 20000")
     return ckpt
+
+
+def prune_stage2_checkpoints(root, selected_step):
+    """Retain pilot endpoints and selected UNet after teacher test has passed."""
+    import re
+    import shutil
+    keep_full = {"checkpoint-2000", "checkpoint-20000"}
+    selected_name = f"checkpoint-{int(selected_step)}"
+    for path in root.iterdir():
+        if not path.is_dir() or not re.fullmatch(r"checkpoint-[0-9]+", path.name):
+            continue
+        if path.name in keep_full or path.name == selected_name:
+            if path.name == selected_name and path.name not in keep_full:
+                for child in list(path.iterdir()):
+                    if child.name != "unet":
+                        if child.is_dir():
+                            shutil.rmtree(child)
+                        else:
+                            child.unlink()
+                print(f"Kept selected teacher UNet at {path}", flush=True)
+            continue
+        shutil.rmtree(path)
+        print(f"Removed intermediate Stage 2 checkpoint {path}", flush=True)
+
+
+def prune_student_checkpoints(root):
+    """Remove resume states only after a completed student endpoint exists."""
+    import re
+    import shutil
+    root = Path(root)
+    if not (root / "complete.json").is_file():
+        raise RuntimeError(f"Refusing to prune incomplete student output: {root}")
+    if not ((root / "adapter_model.safetensors").is_file() or
+            (root / "unet" / "diffusion_pytorch_model.safetensors").is_file()):
+        raise FileNotFoundError(f"Completed student model endpoint missing: {root}")
+    for path in root.iterdir():
+        if path.is_dir() and re.fullmatch(r"checkpoint-[0-9]+", path.name):
+            shutil.rmtree(path)
+            print(f"Removed completed student resume checkpoint {path}", flush=True)

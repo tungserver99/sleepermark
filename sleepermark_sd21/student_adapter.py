@@ -488,6 +488,14 @@ def train_sd14(mode: str) -> None:
     if not identity_path.exists():
         P.atomic_json(identity_path, identity)
     complete = out / "complete.json"
+    if complete.exists() and os.environ.get("SLEEPERMARK_FINAL") == "1":
+        endpoint = out / ("adapter_model.safetensors" if branch["kind"] == "lora"
+                          else "unet/diffusion_pytorch_model.safetensors")
+        if not endpoint.is_file():
+            raise FileNotFoundError(endpoint)
+        from final_training import prune_student_checkpoints
+        prune_student_checkpoints(out)
+        return
     if complete.exists():
         recorded = P.read_json(complete)
         if os.environ.get("SLEEPERMARK_FINAL") != "1" and recorded.get("identity") != identity:
@@ -563,6 +571,9 @@ def train_sd14(mode: str) -> None:
             raise RuntimeError("SD1.4 full UNet weights did not change")
     P.atomic_json(complete, {"identity": identity, "files": {str((out / name).resolve()): digest
                                                                for name, digest in checkpoints_now.items()}})
+    if os.environ.get("SLEEPERMARK_FINAL") == "1":
+        from final_training import prune_student_checkpoints
+        prune_student_checkpoints(out)
 
 
 def generate_sd14(mode: str, condition: str) -> None:
